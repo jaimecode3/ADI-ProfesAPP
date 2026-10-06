@@ -1,0 +1,30 @@
+const express = require('express');
+const authRoutes = require('./routes/authRoutes');
+const userRoutes = require('./routes/userRoutes');
+
+const app = express();
+
+// Middlewares globales
+app.use(express.json());
+
+// Endpoint base para comprobación de estado
+app.get('/api/health', (req, res) => {
+  res.status(200).json({ status: 'ok', service: 'app-profes-api' });
+});
+
+// Rutas principales
+app.use('/api/auth', authRoutes);
+app.use('/api/usuarios', userRoutes);
+
+// Manejador de rutas no encontradas (404)
+app.use((req, res) => {
+  res.status(404).json({ error: 'Ruta no encontrada' });
+});
+
+// Manejador centralizado de errores (500)
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).json({ error: 'Error interno del servidor' });
+});
+
+module.exports = app;
