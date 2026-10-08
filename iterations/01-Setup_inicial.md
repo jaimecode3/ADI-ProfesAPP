@@ -10,7 +10,7 @@ Crear la estructura inicial del proyecto backend, establecer la conexión con la
 
 -Inicializar el proyecto backend (Node/Express) con la estructura de carpetas definida en ARCHITECTURE.md.
 -Configurar la conexión a la base de datos y crear la tabla/colección de usuarios.
--Implementar el registro de nuevos usuarios (alumnos) con validación de campos (email único, contraseña mínima 6 caracteres).
+-Implementar el registro de nuevos usuarios (alumnos) con validación de campos (email único, contraseña de al menos 6 caracteres).
 -Implementar el inicio de sesión que devuelva un token JWT válido.
 -Implementar un middleware de autenticación que proteja rutas mediante el token JWT.
 -Implementar la visualización del perfil de usuario dado su id.
@@ -94,20 +94,22 @@ No se debe escribir ningún archivo HTML/CSS de frontend.
 
 | Caso | Resultado esperado | Resultado obtenido |
 |---|---|---|
-| Registro con datos válidos (`POST /api/auth/register`) | Código 201 y objeto de usuario creado (sin `password_hash`) | |
-| Registro con contraseña < 6 caracteres o email inválido | Código 400 y mensaje de error descriptivo | |
-| Registro con email ya existente | Código 400 / 409 indicando que el email ya está en uso | |
-| Login con credenciales correctas (`POST /api/auth/login`) | Código 200 y respuesta con token JWT | |
-| Login con contraseña incorrecta o email inexistente | Código 401 indicando credenciales inválidas | |
-| Consulta de perfil (`GET /api/usuarios/:id`) | Código 200 y datos públicos del perfil | |
-| Edición de perfil propio con JWT (`PUT /api/usuarios/:id`) | Código 200 y campos actualizados correctamente | |
-| Intento de edición de perfil ajeno con JWT | Código 403 indicando acción no permitida | |
-| Intento de edición de perfil sin token JWT | Código 401 indicando token requerido o no provisto | |
+| Registro con datos válidos (`POST /api/auth/register`) | Código 201 y objeto de usuario creado (sin `password_hash`) | Código 201, id generado y password_hash excluido |
+| Registro con contraseña < 6 caracteres o email inválido | Código 400 y mensaje de error descriptivo | Código 400 con mensaje de validación descriptivo |
+| Registro con email ya existente | Código 400 / 409 indicando que el email ya está en uso | Código 400 indicando que el email ya está registrado |
+| Login con credenciales correctas (`POST /api/auth/login`) | Código 200 y respuesta con token JWT | Código 200 y token JWT válido generado |
+| Login con contraseña incorrecta o email inexistente | Código 401 indicando credenciales inválidas | Código 401 con mensaje de credenciales inválidas |
+| Consulta de perfil (`GET /api/usuarios/:id`) | Código 200 y datos públicos del perfil | Código 200 con datos del usuario sin password_hash |
+| Edición de perfil propio con JWT (`PUT /api/usuarios/:id`) | Código 200 y campos actualizados correctamente | Código 200 y perfil actualizado |
+| Intento de edición de perfil ajeno con JWT | Código 403 indicando acción no permitida | Código 403 y bloqueo de acceso no autorizado |
+| Intento de edición de perfil sin token JWT | Código 401 indicando token requerido o no provisto | Código 401 y solicitud de token Bearer |
 
 ### Tests automáticos (Jest + Supertest)
 
 - `tests/auth.test.js`: comprueba registro exitoso, validaciones de email/contraseña y generación de JWT en login.
 - `tests/user.test.js`: comprueba lectura de perfil, actualización autorizada de perfil propio y bloqueos de seguridad (401 sin token, 403 para usuarios distintos).
+
+- `tests/testPlanIntegracion01.test.js`: comprueba que todas las pruebas propuestas arriba se cumplan y se obtengan los resultados esperados.
 
 ## AI_LOG
 
@@ -127,7 +129,7 @@ Se usó IA para:
 
 ### Prompt importante 1
 
-vayamos a la etapa CODE. crea, siguiendo la info de la iteracion 1 y el proyecto general lo que se indica en la iteracion
+vayamos a la etapa CODE, crea siguiendo la info de la iteracion 1 y el proyecto general lo que se indica en la iteracion
 
 ### Resultado
 
@@ -142,3 +144,6 @@ Se aceptó la implementación completa del código modular, la separación de `a
 En la fase de código se ajustaron las versiones de librerías en `package.json` para evitar conflictos de resolución y se configuró `.gitignore` para no versionar `node_modules/` ni datos locales.
 
 ## COMMITS RELACIONADOS
+
+3516586 (HEAD -> master) Añadida toda la estructura inicial al proyecto, los test pasan limpiamente.
+
