@@ -155,6 +155,29 @@ const TeacherController = {
         error: 'Error al actualizar el profesor'
       });
     }
+  },
+
+  deleteTeacher(req, res) {
+    try {
+      const { id } = req.params;
+      const existingTeacher = TeacherModel.findById(id);
+
+      if (!existingTeacher) {
+        return res.status(404).json({
+          error: 'Profesor no encontrado'
+        });
+      }
+
+      TeacherModel.delete(id);
+
+      return res.status(200).json({
+        message: 'Profesor eliminado exitosamente'
+      });
+    } catch (err) {
+      return res.status(500).json({
+        error: 'Error al eliminar el profesor'
+      });
+    }
   }
 };
 

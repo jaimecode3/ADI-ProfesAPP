@@ -8,20 +8,20 @@ Permitir el listado de los profesores y la consulta de sus detalles y datos, ade
 
 ### Requisitos
 
--Listar todos los profesores con paginación.
--Devolver para cada profesor del listado: id, nombre, apellido y áreas de enseñanza principales.
--Permitir obtener el detalle completo de un profesor dado su id incluyendo sus áreas de enseñanza.
--Permitir obtener los horarios disponibles de un profesor.
--Si el profesor no existe, devolver 404.
--Si no hay profesores, devolver lista vacía (200).
+- Listar todos los profesores con paginación.
+- Devolver para cada profesor del listado: id, nombre, apellido y áreas de enseñanza principales.
+- Permitir obtener el detalle completo de un profesor dado su id incluyendo sus áreas de enseñanza.
+- Permitir obtener los horarios disponibles de un profesor.
+- Si el profesor no existe, devolver 404.
+- Si no hay profesores, devolver lista vacía (200).
 Los endpoints de lectura son públicos (no requieren autenticación).
 
 ### Fuera de alcance
 
--Crear, editar o borrar profesores (se hará en una iteración posterior).
--Filtros de búsqueda (por área, precio, valoración, etc.).
--Crear, editar, borrar y listar reseñas.
--Reservar horarios con un profesor.
+- Crear, editar o borrar profesores (se hará en una iteración posterior).
+- Filtros de búsqueda (por área, precio, valoración, etc.).
+- Crear, editar, borrar y listar reseñas.
+- Reservar horarios con un profesor.
 
 ## PLAN
 
@@ -133,7 +133,8 @@ Se usó IA para:
 estamos en la iteration 02-listado_detalle_profesores.md, recuerda PROJECT_SPEC.md y ARCHITECTURE.md y con la informacion de la iteracion implementa solo lo que esta especificado. Intenta usar el menor numero de tokens posibles, sin tareas extra. pregutntame lo necesario.
 
 ### Resultado
-Se ha verificado e implementado estrictamente lo especificado en iterations/02-listado_detalle_profesores.md:
+
+La IA ha verificado e implementado estrictamente lo especificado en iterations/02-listado_detalle_profesores.md:
 
 Componentes y Endpoints
 Modelo (teacherModel.js):

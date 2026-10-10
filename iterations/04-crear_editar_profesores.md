@@ -8,17 +8,17 @@ Crear los profesores en el sistema, aportando sus datos com nombre, información
 
 ### Requisitos
 
--Crear los usuarios
--Poder modificarlos una vez creados
--Creacion y modificaicion sí requieren autenticacion JWT
--Validaciones de campos no vacios, area de enseñanza obligatoria y horarios validos
--devolver errores al modificar un profe no valido o si datos invalidos.
+- Crear los usuarios
+- Poder modificarlos una vez creados
+- Creacion y modificaicion sí requieren autenticacion JWT
+- Validaciones de campos no vacios, area de enseñanza obligatoria y horarios validos
+- devolver errores al modificar un profe no valido o si datos invalidos.
 
 ### Fuera de alcance
 
--Frontend
--Crear, editar, borrar y listar reseñas.
--Reservar horarios con un profesor.
+- Frontend
+- Crear, editar, borrar y listar reseñas.
+- Reservar horarios con un profesor.
 
 
 ## PLAN
@@ -106,22 +106,13 @@ vamos a la iteracion 04-crear_editar_profesores.md, conociendo la ARCHITECTURE.m
 
 ### Resultado
 
-e completado y redactado el PLAN y el TEST_PLAN en 04-crear_editar_profesores.md conforme a ARCHITECTURE.md y PROJECT_SPEC.md.
-Resumen del contenido añadido:
-PLAN:
-Archivos a modificar: validationMiddleware.js (validateTeacherCreate, validateTeacherUpdate), teacherModel.js (create, update), teacherController.js (createTeacher, updateTeacher) y teacherRoutes.js (POST /api/profesores, PUT /api/profesores/:id).
-Pasos de implementación: Middleware de validación 
-→ Modelo 
-→ Controlador 
-→ Rutas protegidas con authMiddleware.js.
-Decisiones de diseño: Requerimiento de token JWT en endpoints de escritura (401), validaciones de áreas obligatorias y coherencia horaria (400), y manejo de errores para recursos no existentes (404).
-TEST_PLAN:
-Pruebas manuales (API / HTTP): Tabla con los 8 casos principales (creación/edición exitosa, control de falta de autenticación 401, validación de datos/horarios inválidos 400 y profesor inexistente 404).
-Tests automáticos: Definición de la suite tests/testPlanIntegracion04.test.js para Jest + Supertest.
+La IA ha creado la seccion plan y test_plan de este archivo, mencionando las creaciones o modificaciones de sus archivos, como modificar teacher controller para añadir crear y modificar profesores, además de modificar las rutas. También ha generado las tareas a probar en testplan.
 
 ### Decisión del estudiante
+Generaremos nosotros mismos el test personalizado para cumplir con todos los requisitos diichos en test_plan.
 
 ### Correcciones manuales
+No ha habido correciones manuales del código.
 
 ## COMMITS RELACIONADOS
-
+commit 0f3e5f1 --> añadida la funcionalidad de crear y editar a los profesores al sistema, controladno si esta autenticado, con su test completo sin fallos

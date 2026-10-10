@@ -210,6 +210,24 @@ const TeacherModel = {
     db.writeData(data);
 
     return newSlot;
+  },
+
+  delete(id) {
+    if (!id) return false;
+    const data = db.readData();
+    const initialTeachersCount = (data.profesores || []).length;
+    data.profesores = (data.profesores || []).filter(p => String(p.id) !== String(id));
+
+    if (data.profesores.length === initialTeachersCount) {
+      return false;
+    }
+
+    if (data.disponibilidad) {
+      data.disponibilidad = data.disponibilidad.filter(slot => String(slot.id_profesor) !== String(id));
+    }
+
+    db.writeData(data);
+    return true;
   }
 };
 

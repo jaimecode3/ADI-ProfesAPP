@@ -8,18 +8,18 @@ Permitir la búsqueda de profesores en el sistema ya sea por nombre o por filtra
 
 ### Requisitos
 
--Buscar profesores por nombre.
--Buscar aplicando filtros de nivel educativo, materias o áreas de enseñanza, horarios.disponibles (ej. disponibilidad en la próxima semana, próximo día).
--Permitir llegar al profesor desde la búsqueda para en iteraciones futuras incluir las reservas.
--Devolver los errores adecuados cuando no haya resultados.
--Los endpoints de lectura son públicos (no requieren autenticación).
+- Buscar profesores por nombre.
+- Buscar aplicando filtros de nivel educativo, materias o áreas de enseñanza, horarios.disponibles (ej. disponibilidad en la próxima semana, próximo día).
+- Permitir llegar al profesor desde la búsqueda para en iteraciones futuras incluir las reservas.
+- Devolver los errores adecuados cuando no haya resultados.
+- Los endpoints de lectura son públicos (no requieren autenticación).
 
 ### Fuera de alcance
 
--Crear, editar o borrar profesores (se hará en una iteración posterior).
--Frontend
--Crear, editar, borrar y listar reseñas.
--Reservar horarios con un profesor.
+- Crear, editar o borrar profesores (se hará en una iteración posterior).
+- Frontend
+- Crear, editar, borrar y listar reseñas.
+- Reservar horarios con un profesor.
 
 ## PLAN
 
@@ -106,7 +106,7 @@ vamos a la iteracion 03-busqueda_filtrado_profesores.md del proyecto, lee PROJEC
 
 ### Resultado
 
-He generado el PLAN en 03-busqueda_filtrado_profesores.md siguiendo la estructura de las iteraciones previas, alineado estrictamente con PROJECT_SPEC.md y ARCHITECTURE.md.
+La IA ha generado el PLAN en 03-busqueda_filtrado_profesores.md siguiendo la estructura de las otras iteraciones,siguiendo PROJECT_SPEC.md y ARCHITECTURE.md.
 
 Resumen del plan estructurado:
 Archivos a crear/modificar: Ampliación de src/models/teacherModel.js, src/controllers/teacherController.js y src/routes/teacherRoutes.js.

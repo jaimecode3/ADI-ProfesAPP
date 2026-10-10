@@ -17,5 +17,6 @@ router.get('/:id/horarios', TeacherController.getTeacherAvailability);
 // Endpoints de escritura (requieren autenticación JWT)
 router.post('/', authMiddleware, validateTeacherCreate, TeacherController.createTeacher);
 router.put('/:id', authMiddleware, validateTeacherUpdate, TeacherController.updateTeacher);
+router.delete('/:id', authMiddleware, TeacherController.deleteTeacher);
 
 module.exports = router;
