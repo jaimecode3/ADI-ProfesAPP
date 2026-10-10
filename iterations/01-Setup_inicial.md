@@ -137,7 +137,7 @@ La IA generó todo el código del backend estructurado por capas (`models`, `mid
 
 ### Decisión del estudiante
 
-Se aceptó la implementación completa del código modular, la separación de `app.js` y `server.js` para pruebas, y la función de saneamiento para no exponer nunca `password_hash`. Se comprobó que no se generara ningún archivo HTML/CSS de frontend.
+Se aceptó la implementación completa del código, la separación de `app.js` y `server.js` para pruebas, y la función de saneamiento para no exponer nunca `password_hash`. Se comprobó que no se generara ningún archivo HTML/CSS de frontend.
 
 ### Correcciones manuales
 

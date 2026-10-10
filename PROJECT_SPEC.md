@@ -1,7 +1,7 @@
 # PROJECT_SPEC - Plataforma de Profesores Particulares (API REST)
 
 ## Descripción del Proyecto
-Queremos hacer una app para la gestión de búsqueda y reserva de clases particulares con profesores calificados, con alumnos que pueden escribir reseñas de cada clase impartida.
+Queremos hacer una app para la gestión de búsqueda y reserva de clases particulares con profesores calificados, posibilidad de filtrado y de visualiar historial de clases reservadas.
 
 ## Usuarios
 - Usuario No Autenticado (Visitante): Puede explorar profesores, áreas y horarios disponibles.
@@ -24,10 +24,10 @@ Un profesor imparte varias áreas de enseñanza, en diferentes fechas. Un alumno
 - Registro e inicio de sesión de usuarios (alumnos).
 - Ver y editar el perfil del alumno.
 - Listar profesores disponibles con filtros y paginación.
-- Ver detalle de un profesor (horarios y reseñas).
+- Ver detalle de un profesor (horarios).
 - Reservar un horario con un profesor.
 - Consultar historial de clases realizadas y pendientes.
-- Crear, editar y borrar reseñas de profesores.
+
 
 ## Fuera de alcance
 
@@ -36,3 +36,4 @@ Un profesor imparte varias áreas de enseñanza, en diferentes fechas. Un alumno
 - Pasarela de pago real.
 - Chat en tiempo real.
 - Notificaciones.
+- Crear, editar y borrar reseñas de profesores.
