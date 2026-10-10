@@ -59,6 +59,73 @@ const TeacherModel = {
     return teacher ? formatTeacherDetail(teacher) : null;
   },
 
+  search({ nombre, nivel_educativo, materia, fecha_inicio, fecha_fin, page = 1, limit = 10 } = {}) {
+    const data = db.readData();
+    let teachers = data.profesores || [];
+
+    if (nombre) {
+      const q = String(nombre).toLowerCase().trim();
+      teachers = teachers.filter(t =>
+        (t.nombre && t.nombre.toLowerCase().includes(q)) ||
+        (t.apellido && t.apellido.toLowerCase().includes(q))
+      );
+    }
+
+    if (nivel_educativo) {
+      const q = String(nivel_educativo).toLowerCase().trim();
+      teachers = teachers.filter(t =>
+        t.nivel_educativo_imparte && t.nivel_educativo_imparte.toLowerCase().includes(q)
+      );
+    }
+
+    if (materia) {
+      const q = String(materia).toLowerCase().trim();
+      teachers = teachers.filter(t => {
+        const tematicaMatch = t.tematica_imparte && t.tematica_imparte.toLowerCase().includes(q);
+        const areasMatch = Array.isArray(t.areas_ensenanza) && t.areas_ensenanza.some(a => String(a).toLowerCase().includes(q));
+        return tematicaMatch || areasMatch;
+      });
+    }
+
+    if (fecha_inicio || fecha_fin) {
+      const slots = data.disponibilidad || [];
+      const startTime = fecha_inicio ? new Date(fecha_inicio).getTime() : -Infinity;
+      const endTime = fecha_fin ? new Date(fecha_fin).getTime() : Infinity;
+
+      const availableTeacherIds = new Set(
+        slots
+          .filter(slot => {
+            if (!slot.disponible) return false;
+            const slotStart = new Date(slot.fecha_hora_inicio).getTime();
+            const slotEnd = new Date(slot.fecha_hora_fin).getTime();
+            return slotStart >= startTime && slotEnd <= endTime;
+          })
+          .map(slot => String(slot.id_profesor))
+      );
+
+      teachers = teachers.filter(t => availableTeacherIds.has(String(t.id)));
+    }
+
+    const parsedPage = Math.max(1, parseInt(page, 10) || 1);
+    const parsedLimit = Math.max(1, Math.min(50, parseInt(limit, 10) || 10));
+
+    const total = teachers.length;
+    const totalPages = total > 0 ? Math.ceil(total / parsedLimit) : 0;
+    const offset = (parsedPage - 1) * parsedLimit;
+
+    const paginatedTeachers = teachers
+      .slice(offset, offset + parsedLimit)
+      .map(formatTeacherSummary);
+
+    return {
+      total,
+      page: parsedPage,
+      limit: parsedLimit,
+      totalPages,
+      profesores: paginatedTeachers
+    };
+  },
+
   findAvailabilityByTeacherId(teacherId) {
     if (!teacherId) return [];
     const data = db.readData();

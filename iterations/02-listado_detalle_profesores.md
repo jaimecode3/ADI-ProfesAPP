@@ -4,7 +4,7 @@
 
 ### Objetivo
 
-Permitir el listado de los profesores y la consulta de sus detalles y datos, además de sus areás de enseñanza y sus horarios o las reseñas que les han puesto.
+Permitir el listado de los profesores y la consulta de sus detalles y datos, además de sus areás de enseñanza y sus horarios.
 
 ### Requisitos
 
@@ -64,6 +64,7 @@ Los endpoints de lectura son públicos (no requieren autenticación).
 
 
 
+
 ### 3. Decisiones relevantes de diseño
 
 - **Alineación entre ARCHITECTURE.md y SPEC**:
@@ -107,7 +108,9 @@ Los endpoints de lectura son públicos (no requieren autenticación).
 | Consulta de horarios para un profesor inexistente (`GET /api/profesores/:id/horarios`) | Código 404 indicando que el profesor no existe | Correcto. Código 404 con `{ error: "Profesor no encontrado" }` |
 | Acceso público a los endpoints sin cabecera `Authorization` | Código 200 en las lecturas públicas sin necesidad de token JWT | Correcto. Todos los endpoints responden 200 sin necesidad de autenticación |
 
+
 ### Tests automáticos (Jest + Supertest)
+- `tests/testPlanIntegracion02.test.js`: Se ha creado un archivo por separado que contiene los test necesarios para comprobar que todas las pruebas propuestas arriba se cumplan y se obtengan los resultados esperados.
 
 
 
@@ -158,5 +161,5 @@ Se tuvieron que retocar varias partes del plan para que no se realizaran funcion
 Se tuvo que eliminar a mano un test automactico realizado por la ia puesto que en una segunda peticion ibamos a resolver en un unico test todas las pruebas necearias.
 
 ## COMMITS RELACIONADOS
-
+commit 409eb3d -->  añadida toda la paginacion de profesores, el modelo de profes y la cosulta de sus detalles y sus horarios
 
