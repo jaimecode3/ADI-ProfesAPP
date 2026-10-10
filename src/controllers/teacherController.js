@@ -84,6 +84,77 @@ const TeacherController = {
         error: 'Error al buscar profesores'
       });
     }
+  },
+
+  createTeacher(req, res) {
+    try {
+      const { nombre, apellido, biografia, nivel_educativo_imparte, tematica_imparte, areas_ensenanza, precio_hora, horarios } = req.body;
+
+      const newTeacher = TeacherModel.create({
+        nombre,
+        apellido,
+        biografia,
+        nivel_educativo_imparte,
+        tematica_imparte,
+        areas_ensenanza,
+        precio_hora
+      });
+
+      if (Array.isArray(horarios)) {
+        for (const slot of horarios) {
+          TeacherModel.addAvailability({
+            id_profesor: newTeacher.id,
+            fecha_hora_inicio: slot.fecha_hora_inicio,
+            fecha_hora_fin: slot.fecha_hora_fin,
+            disponible: slot.disponible !== undefined ? slot.disponible : true
+          });
+        }
+      }
+
+      return res.status(201).json({
+        message: 'Profesor creado exitosamente',
+        profesor: newTeacher
+      });
+    } catch (err) {
+      return res.status(500).json({
+        error: 'Error al crear el profesor'
+      });
+    }
+  },
+
+  updateTeacher(req, res) {
+    try {
+      const { id } = req.params;
+      const existingTeacher = TeacherModel.findById(id);
+
+      if (!existingTeacher) {
+        return res.status(404).json({
+          error: 'Profesor no encontrado'
+        });
+      }
+
+      const updated = TeacherModel.update(id, req.body);
+
+      if (Array.isArray(req.body.horarios)) {
+        for (const slot of req.body.horarios) {
+          TeacherModel.addAvailability({
+            id_profesor: id,
+            fecha_hora_inicio: slot.fecha_hora_inicio,
+            fecha_hora_fin: slot.fecha_hora_fin,
+            disponible: slot.disponible !== undefined ? slot.disponible : true
+          });
+        }
+      }
+
+      return res.status(200).json({
+        message: 'Profesor actualizado exitosamente',
+        profesor: updated
+      });
+    } catch (err) {
+      return res.status(500).json({
+        error: 'Error al actualizar el profesor'
+      });
+    }
   }
 };
 

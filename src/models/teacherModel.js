@@ -148,7 +148,7 @@ const TeacherModel = {
       data.profesores = [];
     }
 
-    const assignedAreas = areas_ensenanza !== undefined ? areas_ensenanza : tematica_imparte;
+    const assignedAreas = areas_ensenanza !== undefined ? areas_ensenanza : (tematica_imparte ? [tematica_imparte] : []);
 
     const newTeacher = {
       id: crypto.randomUUID(),
@@ -156,7 +156,7 @@ const TeacherModel = {
       apellido: typeof apellido === 'string' ? apellido.trim() : apellido,
       biografia: typeof biografia === 'string' ? biografia.trim() : biografia,
       nivel_educativo_imparte: typeof nivel_educativo_imparte === 'string' ? nivel_educativo_imparte.trim() : nivel_educativo_imparte,
-      tematica_imparte: typeof tematica_imparte === 'string' ? tematica_imparte.trim() : tematica_imparte,
+      tematica_imparte: typeof tematica_imparte === 'string' ? tematica_imparte.trim() : (Array.isArray(areas_ensenanza) ? areas_ensenanza.join(', ') : ''),
       areas_ensenanza: assignedAreas,
       precio_hora: Number(precio_hora) || 0,
       createdAt: new Date().toISOString(),
@@ -167,6 +167,29 @@ const TeacherModel = {
     db.writeData(data);
 
     return formatTeacherDetail(newTeacher);
+  },
+
+  update(id, fields = {}) {
+    if (!id) return null;
+    const data = db.readData();
+    const index = (data.profesores || []).findIndex(p => String(p.id) === String(id));
+    if (index === -1) return null;
+
+    const teacher = data.profesores[index];
+
+    if (fields.nombre !== undefined) teacher.nombre = typeof fields.nombre === 'string' ? fields.nombre.trim() : fields.nombre;
+    if (fields.apellido !== undefined) teacher.apellido = typeof fields.apellido === 'string' ? fields.apellido.trim() : fields.apellido;
+    if (fields.biografia !== undefined) teacher.biografia = typeof fields.biografia === 'string' ? fields.biografia.trim() : fields.biografia;
+    if (fields.nivel_educativo_imparte !== undefined) teacher.nivel_educativo_imparte = typeof fields.nivel_educativo_imparte === 'string' ? fields.nivel_educativo_imparte.trim() : fields.nivel_educativo_imparte;
+    if (fields.tematica_imparte !== undefined) teacher.tematica_imparte = typeof fields.tematica_imparte === 'string' ? fields.tematica_imparte.trim() : fields.tematica_imparte;
+    if (fields.areas_ensenanza !== undefined) teacher.areas_ensenanza = fields.areas_ensenanza;
+    if (fields.precio_hora !== undefined) teacher.precio_hora = Number(fields.precio_hora) || 0;
+    teacher.updatedAt = new Date().toISOString();
+
+    data.profesores[index] = teacher;
+    db.writeData(data);
+
+    return formatTeacherDetail(teacher);
   },
 
   addAvailability({ id_profesor, fecha_hora_inicio, fecha_hora_fin, disponible = true }) {

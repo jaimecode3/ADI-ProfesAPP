@@ -98,10 +98,11 @@ Permitir la búsqueda de profesores en el sistema ya sea por nombre o por filtra
 ### Uso realizado
 Se usó IA para:
 - Definir el PLAN y TEST_PLAN de la iteración 03.
+- Generar el código para las funcionalidades de búsqueda y filtrado, modificando el modelTeacher, su controller y las rutas.
 - Generar el archivo de pruebas de integración automatizadas (`tests/testPlanIntegracion03.test.js`).
 
 ### Prompt importante 1
-vamos a la iteracion 03-busqueda_filtrado_profesores.md del proyecto, lee PROJECT_SPEC.md y ARCHITECTURE.md y sigue la estructura de tras iteraciones para hacer el plan adaptado a la iteracion. gasta los menos tokens posibles y no realizes nada esxtra
+vamos a la iteracion 03-busqueda_filtrado_profesores.md del proyecto, lee PROJECT_SPEC.md y ARCHITECTURE.md y sigue la estructura de tras iteraciones para hacer el plan adaptado a la iteracion. gasta los menos tokens posibles y no realizes nada extra
 
 ### Resultado
 
@@ -113,10 +114,13 @@ Pasos de implementación: Lógica de filtrado multi-criterio (nombre, nivel educ
 Decisiones de diseño: Retorno de 404 ante filtros sin coincidencia según el SPEC, soporte de rango temporal sobre disponibilidad y acceso público sin autenticación.
 
 ### Decisión del estudiante
-Generaremos nosotros mismos el test personalizado para cumplir
+Generaremos nosotros mismos el test personalizado para cumplir con todos los requisitos diichos en test_plan.
+
 
 ### Correcciones manuales
+Hemos modificado el spec para dejar en esta iteracion unicamente lo relacionado con busqueda y filtrado, acotando un poco mas la iteración.
+No se ha tocado el plan o el código generado porque cumple con los fines de la iteración.
 
 ## COMMITS RELACIONADOS
-
+commit 14c58cf -->  arreglado ligeramente iteracion 02, creada la 03 implementano busqueda y filtrado de profes, con su test completo y sin fallos.
 
