@@ -86,6 +86,11 @@ Borrar reservas desde un usuario a modo de cancelacion de estas.
 
 ### Uso realizado
 
+Se usó la IA para:
+- Implementar la funcionalidad de cancelación/borrado de reservas en `src/models/reservaModel.js` (`deleteById`).
+- Añadir el controlador `deleteReserva` en `src/controllers/reservaController.js` y la ruta protegida `DELETE /api/reservas/:id` en `src/routes/reservaRoutes.js`.
+- Generar la suite de pruebas automatizadas `tests/testPlanIteracion07.test.js` ajustada a los casos del `TEST_PLAN`.
+
 ### Prompt importante 1
 
 implementa las funcionalidades que hemos dicho en [07-borrar_reservas.md] teniedno e cuetna el spec y el plan. ten en cuenta el contexto de [ARCHITECTURE.md y PROJECT_SPEC.md] y no hagas tareas extra. gasta el menor numero de tokens posibles
@@ -96,10 +101,17 @@ La IA ha implementado correctamente la funcionalidad de borrado de reservas, mod
 
 ### Decisión del estudiante
 
+Decision de cambiar los test, como pone en correciones manuales.
+También se ha decidido, una vez terminadas las resrvas en esta iteracion, crear la conexion de reservas y profesores, para cosnultar las resrevas de un profesor.
+
 ### Correcciones manuales
 
 En la fase de implementacion, la IA ha decidido crear sus propios test con diversas pruebas pero dejando algunas cosas sin probar de test_plan. He decidio crear de nuevo el test siguiendo esta vez los puntos de test_plan.
 
 ## COMMITS RELACIONADOS
+
+commit e14e96e --> añadida la funcionalidad de borrar una reserva, con su test asociado para comporbar todos los casos posibles
+
+commit 309e049 --> añadida funcionalidad de ver reservas asociadas a profe y test para probarlo
 
 

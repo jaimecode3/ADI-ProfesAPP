@@ -106,12 +106,8 @@ vamos a la iteracion 03-busqueda_filtrado_profesores.md del proyecto, lee PROJEC
 
 ### Resultado
 
-La IA ha generado el PLAN en 03-busqueda_filtrado_profesores.md siguiendo la estructura de las otras iteraciones,siguiendo PROJECT_SPEC.md y ARCHITECTURE.md.
+La IA ha generado el PLAN en 03-busqueda_filtrado_profesores.md siguiendo la estructura de las otras iteraciones,siguiendo PROJECT_SPEC.md y ARCHITECTURE.md. Con esa información, ha decidido crear o ampliar diversos archivos como teachermodel o teachercontroller para añadir el searchteacher.
 
-Resumen del plan estructurado:
-Archivos a crear/modificar: Ampliación de src/models/teacherModel.js, src/controllers/teacherController.js y src/routes/teacherRoutes.js.
-Pasos de implementación: Lógica de filtrado multi-criterio (nombre, nivel educativo, materias y disponibilidad horaria), sanitización en controlador, manejo de código 404 para búsquedas sin resultados y registro de rutas públicas.
-Decisiones de diseño: Retorno de 404 ante filtros sin coincidencia según el SPEC, soporte de rango temporal sobre disponibilidad y acceso público sin autenticación.
 
 ### Decisión del estudiante
 Generaremos nosotros mismos el test personalizado para cumplir con todos los requisitos diichos en test_plan.
