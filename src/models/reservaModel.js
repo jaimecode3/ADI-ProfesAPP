@@ -43,6 +43,11 @@ const ReservaModel = {
     return (data.reservas || []).filter(r => String(r.id_usuario) === String(id_usuario));
   },
 
+  findByTeacherId(id_profesor) {
+    const data = db.readData();
+    return (data.reservas || []).filter(r => String(r.id_profesor) === String(id_profesor));
+  },
+
   deleteById(id_reserva, id_usuario) {
     const data = db.readData();
 

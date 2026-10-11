@@ -1,5 +1,6 @@
 const express = require('express');
 const TeacherController = require('../controllers/teacherController');
+const { getTeacherReservas } = require('../controllers/reservaController');
 const authMiddleware = require('../middlewares/authMiddleware');
 const {
   validateTeacherCreate,
@@ -13,6 +14,7 @@ router.get('/', TeacherController.getTeachers);
 router.get('/search', TeacherController.searchTeachers);
 router.get('/:id', TeacherController.getTeacherById);
 router.get('/:id/horarios', TeacherController.getTeacherAvailability);
+router.get('/:id/reservas', getTeacherReservas);
 
 // Endpoints de escritura (requieren autenticación JWT)
 router.post('/', authMiddleware, validateTeacherCreate, TeacherController.createTeacher);

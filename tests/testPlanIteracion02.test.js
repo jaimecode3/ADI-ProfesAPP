@@ -211,4 +211,40 @@ describe('TEST_PLAN Iteración 02 - Verificación de casos del plan de pruebas',
     const resHours = await request(app).get(`/api/profesores/${teacher.id}/horarios`);
     expect(resHours.statusCode).toBe(200);
   });
+
+  // Caso 10: Consultar reservas asociadas a un profesor
+  test('Caso 10: Consultar reservas asociadas a un profesor (GET /api/profesores/:id/reservas) -> Código 200 con listado de reservas', async () => {
+    const teacher = TeacherModel.create({
+      nombre: 'Clara',
+      apellido: 'Méndez',
+      areas_ensenanza: ['Física']
+    });
+
+    const db = require('../src/config/db');
+    const data = db.readData();
+    data.reservas = [
+      {
+        id: 'reserva-test-prof-1',
+        id_usuario: 'user-1',
+        id_profesor: String(teacher.id),
+        id_disponibilidad: 'disp-1',
+        estado: 'pendiente'
+      },
+      {
+        id: 'reserva-test-prof-2',
+        id_usuario: 'user-2',
+        id_profesor: 'otro-profesor-id',
+        id_disponibilidad: 'disp-2',
+        estado: 'confirmada'
+      }
+    ];
+    db.writeData(data);
+
+    const res = await request(app).get(`/api/profesores/${teacher.id}/reservas`);
+    expect(res.statusCode).toBe(200);
+    expect(Array.isArray(res.body)).toBe(true);
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].id).toBe('reserva-test-prof-1');
+    expect(res.body[0].id_profesor).toBe(String(teacher.id));
+  });
 });

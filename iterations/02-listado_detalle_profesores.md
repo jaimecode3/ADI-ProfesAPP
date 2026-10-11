@@ -107,6 +107,7 @@ Los endpoints de lectura son públicos (no requieren autenticación).
 | Consulta de horarios de profesor sin disponibilidad activa | Código 200 y array de horarios vacío (`[]`) | Correcto. Código 200 con `{ horarios: [] }` |
 | Consulta de horarios para un profesor inexistente (`GET /api/profesores/:id/horarios`) | Código 404 indicando que el profesor no existe | Correcto. Código 404 con `{ error: "Profesor no encontrado" }` |
 | Acceso público a los endpoints sin cabecera `Authorization` | Código 200 en las lecturas públicas sin necesidad de token JWT | Correcto. Todos los endpoints responden 200 sin necesidad de autenticación |
+| Consultar reservas asociadas a un profesor (`GET /api/profesores/:id/reservas`) | Código 200 y array con las reservas asociadas a dicho profesor | Correcto. Código 200 con listado filtrado por `id_profesor` |
 
 
 ### Tests automáticos (Jest + Supertest)

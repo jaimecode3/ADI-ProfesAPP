@@ -34,4 +34,10 @@ function deleteReserva(req, res) {
   }
 }
 
-module.exports = { createReserva, getUserReservas, deleteReserva };
+function getTeacherReservas(req, res) {
+  const { id } = req.params;
+  const reservas = ReservaModel.findByTeacherId(id);
+  return res.status(200).json(reservas);
+}
+
+module.exports = { createReserva, getUserReservas, deleteReserva, getTeacherReservas };
