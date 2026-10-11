@@ -107,4 +107,5 @@ La IA quería usar el nombre teachers en algunos módulos, se han cambiado para 
 
 ## COMMITS RELACIONADOS
 
+commit dafe836 --> añadida funcionalidad de borrar profesor con autenticaion jwt, mas su respectivo test completo
 

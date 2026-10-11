@@ -3,6 +3,8 @@ const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
 const teacherRoutes = require('./routes/teacherRoutes');
 
+const reservaRoutes = require('./routes/reservaRoutes');
+
 const app = express();
 
 // Middlewares globales
@@ -17,6 +19,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/usuarios', userRoutes);
 app.use('/api/profesores', teacherRoutes);
+app.use('/api/reservas', reservaRoutes);
 
 // Manejador de rutas no encontradas (404)
 app.use((req, res) => {
