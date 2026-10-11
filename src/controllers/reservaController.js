@@ -22,4 +22,16 @@ function getUserReservas(req, res) {
   return res.status(200).json(reservas);
 }
 
-module.exports = { createReserva, getUserReservas };
+function deleteReserva(req, res) {
+  const id = req.params.id;
+  const id_usuario = req.user.id;
+
+  try {
+    const reserva = ReservaModel.deleteById(id, id_usuario);
+    return res.status(200).json(reserva);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+}
+
+module.exports = { createReserva, getUserReservas, deleteReserva };

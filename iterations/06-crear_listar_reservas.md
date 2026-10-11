@@ -109,6 +109,8 @@ Avisar a la IA de no implementar todo al mismo tiempo, primero solo la parte de 
 
 ### Correcciones manuales
 
-## COMMITS RELACIONADOS
+No se han realizado correcciones.
 
+## COMMITS RELACIONADOS
+commit 5bcb689 --> creada las funcionalidades de reservas, crear y listado, ademas de su test completo y funcional
 
