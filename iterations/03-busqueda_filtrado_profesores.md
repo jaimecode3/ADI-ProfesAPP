@@ -110,13 +110,16 @@ La IA ha generado el PLAN en 03-busqueda_filtrado_profesores.md siguiendo la est
 
 
 ### Decisión del estudiante
+
 Generaremos nosotros mismos el test personalizado para cumplir con todos los requisitos diichos en test_plan.
 
 
 ### Correcciones manuales
+
 Hemos modificado el spec para dejar en esta iteracion unicamente lo relacionado con busqueda y filtrado, acotando un poco mas la iteración.
 No se ha tocado el plan o el código generado porque cumple con los fines de la iteración.
 
 ## COMMITS RELACIONADOS
+
 commit 14c58cf -->  arreglado ligeramente iteracion 02, creada la 03 implementano busqueda y filtrado de profes, con su test completo y sin fallos.
 
