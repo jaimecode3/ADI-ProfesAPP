@@ -1,4 +1,5 @@
 const express = require('express');
+const cors = require('cors');
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
 const teacherRoutes = require('./routes/teacherRoutes');
@@ -8,6 +9,7 @@ const reservaRoutes = require('./routes/reservaRoutes');
 const app = express();
 
 // Middlewares globales
+app.use(cors());
 app.use(express.json());
 
 // Endpoint base para comprobación de estado

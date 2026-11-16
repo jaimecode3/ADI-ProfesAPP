@@ -1,0 +1,138 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\Usuario\\Desktop\\universidad\\ADI\\Practica_1_Y_4\\Pr\u00E1ctica1_AppProfes\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Usuario\\Desktop\\universidad\\ADI\\Practica_1_Y_4\\Pr\u00E1ctica1_AppProfes\\iterations\\11-Setup_forntend.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:iterations\\11-Setup_forntend.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Usuario\\Desktop\\universidad\\ADI\\Practica_1_Y_4\\Pr\u00E1ctica1_AppProfes\\iterations\\01-Setup_inicial.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:iterations\\01-Setup_inicial.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Usuario\\Desktop\\universidad\\ADI\\Practica_1_Y_4\\Pr\u00E1ctica1_AppProfes\\iterations\\03-busqueda_filtrado_profesores.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:iterations\\03-busqueda_filtrado_profesores.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Usuario\\Desktop\\universidad\\ADI\\Practica_1_Y_4\\Pr\u00E1ctica1_AppProfes\\iterations\\02-listado_detalle_profesores.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:iterations\\02-listado_detalle_profesores.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Usuario\\Desktop\\universidad\\ADI\\Practica_1_Y_4\\Pr\u00E1ctica1_AppProfes\\iterations\\06-crear_listar_reservas.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:iterations\\06-crear_listar_reservas.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Usuario\\Desktop\\universidad\\ADI\\Practica_1_Y_4\\Pr\u00E1ctica1_AppProfes\\iterations\\00_plantilla.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:iterations\\00_plantilla.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 4,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:129:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:130:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:131:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "11-Setup_forntend.md",
+              "DocumentMoniker": "C:\\Users\\Usuario\\Desktop\\universidad\\ADI\\Practica_1_Y_4\\Pr\u00E1ctica1_AppProfes\\iterations\\11-Setup_forntend.md",
+              "RelativeDocumentMoniker": "iterations\\11-Setup_forntend.md",
+              "ToolTip": "C:\\Users\\Usuario\\Desktop\\universidad\\ADI\\Practica_1_Y_4\\Pr\u00E1ctica1_AppProfes\\iterations\\11-Setup_forntend.md",
+              "RelativeToolTip": "iterations\\11-Setup_forntend.md",
+              "ViewState": "AgIAAFcAAAAAAAAAAAAAAGEAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-11-14T11:50:01.029Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "03-busqueda_filtrado_profesores.md",
+              "DocumentMoniker": "C:\\Users\\Usuario\\Desktop\\universidad\\ADI\\Practica_1_Y_4\\Pr\u00E1ctica1_AppProfes\\iterations\\03-busqueda_filtrado_profesores.md",
+              "RelativeDocumentMoniker": "iterations\\03-busqueda_filtrado_profesores.md",
+              "ToolTip": "C:\\Users\\Usuario\\Desktop\\universidad\\ADI\\Practica_1_Y_4\\Pr\u00E1ctica1_AppProfes\\iterations\\03-busqueda_filtrado_profesores.md",
+              "RelativeToolTip": "iterations\\03-busqueda_filtrado_profesores.md",
+              "ViewState": "AgIAAFEAAAAAAAAAAAAAAG0AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-11-14T11:54:45.127Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "01-Setup_inicial.md",
+              "DocumentMoniker": "C:\\Users\\Usuario\\Desktop\\universidad\\ADI\\Practica_1_Y_4\\Pr\u00E1ctica1_AppProfes\\iterations\\01-Setup_inicial.md",
+              "RelativeDocumentMoniker": "iterations\\01-Setup_inicial.md",
+              "ToolTip": "C:\\Users\\Usuario\\Desktop\\universidad\\ADI\\Practica_1_Y_4\\Pr\u00E1ctica1_AppProfes\\iterations\\01-Setup_inicial.md",
+              "RelativeToolTip": "iterations\\01-Setup_inicial.md",
+              "ViewState": "AgIAAEgAAAAAAAAAAAAAAFUAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-11-14T11:11:38.863Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "02-listado_detalle_profesores.md",
+              "DocumentMoniker": "C:\\Users\\Usuario\\Desktop\\universidad\\ADI\\Practica_1_Y_4\\Pr\u00E1ctica1_AppProfes\\iterations\\02-listado_detalle_profesores.md",
+              "RelativeDocumentMoniker": "iterations\\02-listado_detalle_profesores.md",
+              "ToolTip": "C:\\Users\\Usuario\\Desktop\\universidad\\ADI\\Practica_1_Y_4\\Pr\u00E1ctica1_AppProfes\\iterations\\02-listado_detalle_profesores.md",
+              "RelativeToolTip": "iterations\\02-listado_detalle_profesores.md",
+              "ViewState": "AgIAAE4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-11-14T11:49:13.054Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "06-crear_listar_reservas.md",
+              "DocumentMoniker": "C:\\Users\\Usuario\\Desktop\\universidad\\ADI\\Practica_1_Y_4\\Pr\u00E1ctica1_AppProfes\\iterations\\06-crear_listar_reservas.md",
+              "RelativeDocumentMoniker": "iterations\\06-crear_listar_reservas.md",
+              "ToolTip": "C:\\Users\\Usuario\\Desktop\\universidad\\ADI\\Practica_1_Y_4\\Pr\u00E1ctica1_AppProfes\\iterations\\06-crear_listar_reservas.md",
+              "RelativeToolTip": "iterations\\06-crear_listar_reservas.md",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-11-14T11:12:18.841Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "00_plantilla.md",
+              "DocumentMoniker": "C:\\Users\\Usuario\\Desktop\\universidad\\ADI\\Practica_1_Y_4\\Pr\u00E1ctica1_AppProfes\\iterations\\00_plantilla.md",
+              "RelativeDocumentMoniker": "iterations\\00_plantilla.md",
+              "ToolTip": "C:\\Users\\Usuario\\Desktop\\universidad\\ADI\\Practica_1_Y_4\\Pr\u00E1ctica1_AppProfes\\iterations\\00_plantilla.md",
+              "RelativeToolTip": "iterations\\00_plantilla.md",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-11-14T11:11:11.249Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

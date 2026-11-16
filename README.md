@@ -10,17 +10,21 @@ Este proyecto sigue la metodología **SDD (Specification-Driven Development)** d
 ├── ARCHITECTURE.md          # Decisiones de diseño y arquitectura
 ├── PROJECT_SPEC.md          # Especificación general del proyecto
 ├── AI_SUMMARY.md            # Registro global del uso de herramientas de IA
-├── iterations/
-│   └── 01-Setup_inicial.md  # Especificación, plan, test plan y log de la iteración 1
-├── src/
-│   ├── app.js               # Configuración de la aplicación Express
-│   ├── server.js            # Punto de entrada del servidor
-│   ├── config/              # Conexión y almacenamiento de base de datos
-│   ├── controllers/         # Controladores de negocio (auth, usuarios)
-│   ├── middlewares/         # Middlewares de JWT y validación
-│   ├── models/              # Modelos de datos
-│   └── routes/              # Definición de rutas HTTP
-└── tests/                   # Pruebas automatizadas con Jest y Supertest
+├── iterations/              # Especificación y planes de iteración
+├── data/
+│   ├── database.json        # Base de datos JSON
+│   └── seed.js              # Script para poblar datos de prueba
+├── src/                     # Backend API REST (Node.js + Express)
+├── tests/                   # Pruebas backend (Jest + Supertest)
+└── frontend/                # Frontend (Vue 3 + Vite + Pinia)
+    ├── src/
+    │   ├── components/      # Componentes de presentación
+    │   ├── views/           # Pantallas
+    │   ├── stores/          # Estado compartido con Pinia (session, teachers)
+    │   ├── services/        # Capa de acceso al backend (http, auth, teachers)
+    │   ├── App.vue          # Componente raíz
+    │   └── main.js          # Punto de entrada con Pinia
+    └── tests/               # Pruebas unitarias de frontend (Vitest)
 ```
 
 ## Requisitos
@@ -28,29 +32,56 @@ Este proyecto sigue la metodología **SDD (Specification-Driven Development)** d
 - Node.js (v18+)
 - npm
 
-## Instalación
+## Instalación y Arranque
+
+### 1. Backend (API REST)
 
 ```bash
+# Instalar dependencias
 npm install
-```
 
-## Ejecución
+# (Opcional) Poblar base de datos con datos de prueba
+npm run seed
 
-Para iniciar el servidor en modo producción:
-```bash
-npm start
-```
-
-Para iniciar el servidor en modo desarrollo:
-```bash
+# Iniciar servidor en desarrollo (puerto 3000)
 npm run dev
 ```
 
-El servidor estará escuchando en `http://localhost:3000`.
+El backend estará disponible en `http://localhost:3000`.
+
+### 2. Frontend (Vue 3)
+
+```bash
+cd frontend
+
+# Instalar dependencias
+npm install
+
+# Iniciar servidor de desarrollo Vite (puerto 5173)
+npm run dev
+```
+
+El frontend estará disponible en `http://localhost:5173`.
+
+## Usuarios y Datos de Prueba
+
+- **Base de datos con datos de prueba**: Al ejecutar `npm run seed` se generan al menos 14 profesores para probar paginación (`limit=5`) y disponibilidad horaria.
+- **Usuario A (con reservas y datos asociados)**:
+  - Email: `usuario.a@example.com`
+  - Contraseña: `123456`
+- **Usuario B (sin reservas ni datos asociados, para probar listados vacíos)**:
+  - Email: `usuario.b@example.com`
+  - Contraseña: `123456`
 
 ## Pruebas automatizadas
 
-Para ejecutar la suite de pruebas unitarias y de integración:
+### Backend (Jest + Supertest)
 ```bash
+npm test
+```
+
+### Frontend (Vitest)
+```bash
+cd frontend
 npm test
 ```
