@@ -19,14 +19,14 @@ http.interceptors.request.use(
         config.headers.Authorization = `Bearer ${sessionStore.token}`;
       }
     } catch {
-      // Si se invoca fuera del contexto de Pinia (o pruebas aisladas), comprobar almacenamiento secundario si existiera
+      // Si se invoca fuera del contexto de Pinia
     }
     return config;
   },
   (error) => Promise.reject(error)
 );
 
-// Interceptor de respuesta para uniformar errores a { status, message }
+// Interceptor de respuesta para uniformar errores y detectar token expirado/inválido
 http.interceptors.response.use(
   (response) => response.data,
   (error) => {
@@ -37,6 +37,20 @@ http.interceptors.response.use(
         error.response.data?.message ||
         error.message ||
         'Error en la petición';
+
+      // Si el servidor devuelve 401 en una petición que no sea /auth/login, la sesión ha caducado o es inválida
+      const isLoginRequest = error.config && error.config.url && error.config.url.includes('/auth/login');
+      if (status === 401 && !isLoginRequest) {
+        try {
+          const sessionStore = useSessionStore();
+          if (sessionStore && sessionStore.isAuthenticated) {
+            sessionStore.clearSession(true);
+          }
+        } catch {
+          // Ignorar si no hay contexto de store
+        }
+      }
+
       return Promise.reject({ status, message });
     }
 

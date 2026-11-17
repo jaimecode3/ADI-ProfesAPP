@@ -10,6 +10,14 @@
 
 ## PLAN
 
+### 1. Archivos que se van a crear o modificar
+
+### 2. Pasos de implementación
+
+### 3. Decisiones relevantes de diseño
+
+### 4. Riesgos o dudas
+
 
 ## TEST_PLAN
 
@@ -19,7 +27,7 @@
 |---|---|---|
 
 
-### Tests automáticos (Jest + Supertest)
+### Tests automáticos (vitest, jest)
 
 
 
@@ -44,4 +52,5 @@
 
 ## COMMITS RELACIONADOS
 
+commit x -->  
 

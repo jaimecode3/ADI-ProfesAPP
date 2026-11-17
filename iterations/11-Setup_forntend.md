@@ -1,4 +1,4 @@
-# Iteración 11-setup_forntend_
+# Iteración 11-setup_frontend
 
 ## SPEC
 
@@ -139,6 +139,8 @@ conexion al backend de la práctica 1.
 
 ### Uso realizado
 
+Se ha ejecutado el plan y testplan para crear las correspondientes pruebas, se han creado test unitarios aparte de implementar toda la estructura basica del frontend, capa de servicios, cliente http, stores con pinia y backend
+
 ### Prompt importante 1
 
 ahora, realiza la implementacion necesaria para cubrir lo propuesto en esta iteracion, segun spec, plan y testplan. modifica resultado obtenido en test plan segun los resultados obtenidos
@@ -157,8 +159,14 @@ Variables de entorno creadas: frontend/.env.example y frontend/.env.
 
 ### Decisión del estudiante
 
+ninguna decision por ahora, he dejado que la ia proponga una estrucutra de frontend a medida
+
 ### Correcciones manuales
 
+He propuesto que modificase los test en testplan para ser algo mas concretos y que los pase miesntras hace la implementacion para ser mas efectivo.
+
 ## COMMITS RELACIONADOS
+
+commit 4038acd -->  Front: 11 setup acabado con spec,plan,testplan e implement, ademas pasa todas las pruebas
 
 
