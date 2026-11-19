@@ -19,6 +19,23 @@
         </button>
       </div>
 
+      <!-- Notificación de éxito (Feedback de crear/editar) -->
+      <div
+        v-if="teachersStore.feedbackMessage"
+        class="alert alert-success"
+        role="alert"
+        data-testid="feedback-success-alert"
+      >
+        <span>{{ teachersStore.feedbackMessage }}</span>
+        <button
+          type="button"
+          class="close-alert-btn"
+          @click="teachersStore.clearFeedback()"
+        >
+          &times;
+        </button>
+      </div>
+
       <!-- Formulario de inicio de sesión -->
       <section v-if="!sessionStore.isAuthenticated && showLoginModal" class="login-section">
         <LoginForm
@@ -52,16 +69,44 @@
           </div>
         </div>
 
-        <!-- Vista de Detalle de Profesor si hay uno seleccionado -->
-        <div v-if="teachersStore.selectedTeacher || teachersStore.selectedTeacherId" class="detail-wrapper">
-          <TeacherDetail
-            :teacher-id="teachersStore.selectedTeacherId"
-            @back="handleBackToList"
+        <!-- Vista Crear Profesor -->
+        <div v-if="currentView === 'create'" class="form-wrapper">
+          <TeacherForm
+            @save-success="handleSaveSuccess"
+            @cancel="handleCancelForm"
           />
         </div>
 
-        <!-- Vista del Listado Público Paginado si no hay profesor en detalle -->
+        <!-- Vista Editar Profesor -->
+        <div v-else-if="currentView === 'edit'" class="form-wrapper">
+          <TeacherForm
+            :teacher="editingTeacher"
+            @save-success="handleSaveSuccess"
+            @cancel="handleCancelForm"
+          />
+        </div>
+
+        <!-- Vista Detalle de Profesor -->
+        <div v-else-if="teachersStore.selectedTeacher || teachersStore.selectedTeacherId" class="detail-wrapper">
+          <TeacherDetail
+            :teacher-id="teachersStore.selectedTeacherId"
+            @back="handleBackToList"
+            @edit="handleStartEdit"
+          />
+        </div>
+
+        <!-- Vista Listado Público Paginado -->
         <div v-else class="list-wrapper">
+          <div v-if="sessionStore.isAuthenticated" class="list-actions-bar">
+            <button
+              class="btn btn-create-teacher"
+              @click="handleStartCreate"
+              data-testid="btn-open-create-teacher"
+            >
+              ➕ Crear Profesor
+            </button>
+          </div>
+
           <TeacherList @select-teacher="handleSelectTeacher" />
         </div>
       </section>
@@ -74,6 +119,7 @@ import NavBar from '@/components/NavBar.vue';
 import LoginForm from '@/components/LoginForm.vue';
 import TeacherList from '@/components/TeacherList.vue';
 import TeacherDetail from '@/components/TeacherDetail.vue';
+import TeacherForm from '@/components/TeacherForm.vue';
 import { useSessionStore } from '@/stores/session';
 import { useTeachersStore } from '@/stores/teachers';
 
@@ -83,7 +129,8 @@ export default {
     NavBar,
     LoginForm,
     TeacherList,
-    TeacherDetail
+    TeacherDetail,
+    TeacherForm
   },
   setup() {
     const sessionStore = useSessionStore();
@@ -92,7 +139,9 @@ export default {
   },
   data() {
     return {
-      showLoginModal: false
+      showLoginModal: false,
+      currentView: 'list', // 'list', 'create', 'edit'
+      editingTeacher: null
     };
   },
   methods: {
@@ -100,10 +149,35 @@ export default {
       this.showLoginModal = false;
     },
     handleSelectTeacher(id) {
-      // La navegación reactiva se realiza por medio del estado en teachersStore
+      this.currentView = 'list';
     },
     handleBackToList() {
+      this.currentView = 'list';
       this.teachersStore.clearSelectedTeacher();
+    },
+    handleStartCreate() {
+      this.currentView = 'create';
+      this.editingTeacher = null;
+    },
+    handleStartEdit(teacher) {
+      this.editingTeacher = teacher;
+      this.currentView = 'edit';
+    },
+    handleCancelForm() {
+      if (this.currentView === 'edit') {
+        this.currentView = 'detail';
+      } else {
+        this.currentView = 'list';
+      }
+      this.editingTeacher = null;
+    },
+    handleSaveSuccess(teacher) {
+      if (this.currentView === 'edit') {
+        this.currentView = 'detail';
+      } else {
+        this.currentView = 'list';
+      }
+      this.editingTeacher = null;
     }
   }
 };
@@ -136,6 +210,12 @@ body {
   background-color: #fff3cd;
   color: #856404;
   border: 1px solid #ffeeba;
+}
+
+.alert-success {
+  background-color: #def7ec;
+  color: #03543f;
+  border: 1px solid #bcf0da;
 }
 
 .close-alert-btn {
@@ -175,7 +255,29 @@ body {
 }
 
 .detail-wrapper,
-.list-wrapper {
+.list-wrapper,
+.form-wrapper {
   margin-top: 25px;
+}
+
+.list-actions-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.btn-create-teacher {
+  background-color: #2b8a3e;
+  color: white;
+  padding: 10px 18px;
+  font-weight: 600;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.btn-create-teacher:hover {
+  background-color: #237032;
 }
 </style>

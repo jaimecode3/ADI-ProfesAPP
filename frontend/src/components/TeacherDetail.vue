@@ -4,6 +4,14 @@
       <button class="btn btn-back" @click="goBack" data-testid="btn-back">
         &larr; Volver al listado
       </button>
+      <button
+        v-if="sessionStore.isAuthenticated && teachersStore.selectedTeacher"
+        class="btn btn-edit"
+        @click="handleEdit"
+        data-testid="btn-edit-teacher"
+      >
+        ✏️ Editar Profesor
+      </button>
     </div>
 
     <!-- Indicador de carga -->
@@ -77,6 +85,7 @@
 
 <script>
 import { useTeachersStore } from '@/stores/teachers';
+import { useSessionStore } from '@/stores/session';
 
 export default {
   name: 'TeacherDetail',
@@ -86,10 +95,11 @@ export default {
       default: null
     }
   },
-  emits: ['back'],
+  emits: ['back', 'edit'],
   setup() {
     const teachersStore = useTeachersStore();
-    return { teachersStore };
+    const sessionStore = useSessionStore();
+    return { teachersStore, sessionStore };
   },
   mounted() {
     if (this.teacherId && (!this.teachersStore.selectedTeacher || (this.teachersStore.selectedTeacher.id !== this.teacherId && this.teachersStore.selectedTeacher._id !== this.teacherId))) {
@@ -100,6 +110,9 @@ export default {
     goBack() {
       this.teachersStore.clearSelectedTeacher();
       this.$emit('back');
+    },
+    handleEdit() {
+      this.$emit('edit', this.teachersStore.selectedTeacher);
     },
     handleRetry() {
       const idToFetch = this.teacherId || this.teachersStore.selectedTeacherId;
@@ -138,6 +151,18 @@ export default {
 
 .detail-actions-top {
   margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.btn-edit {
+  background-color: #3182ce;
+  color: white;
+}
+
+.btn-edit:hover {
+  background-color: #2b6cb0;
 }
 
 .btn {

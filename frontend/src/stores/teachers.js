@@ -13,7 +13,10 @@ export const useTeachersStore = defineStore('teachers', {
     selectedTeacher: null,
     selectedTeacherId: null,
     detailLoading: false,
-    detailError: null
+    detailError: null,
+    saving: false,
+    saveError: null,
+    feedbackMessage: null
   }),
 
   actions: {
@@ -30,7 +33,6 @@ export const useTeachersStore = defineStore('teachers', {
           limit: this.limit
         });
 
-        // La respuesta puede ser { profesores, total, page, limit } o un array directo
         let profesores = [];
         let total = 0;
 
@@ -62,7 +64,6 @@ export const useTeachersStore = defineStore('teachers', {
 
       try {
         const response = await teacherService.get(id);
-        // La respuesta puede ser el objeto directo o { profesor: { ... } }
         this.selectedTeacher = response.profesor || response;
       } catch (err) {
         this.detailError = err.message || 'Error al cargar los detalles del profesor';
@@ -80,6 +81,67 @@ export const useTeachersStore = defineStore('teachers', {
       this.selectedTeacher = null;
       this.selectedTeacherId = null;
       this.detailError = null;
+    },
+
+    async createTeacher(teacherData) {
+      this.saving = true;
+      this.saveError = null;
+      this.feedbackMessage = null;
+
+      try {
+        const response = await teacherService.create(teacherData);
+        const created = response.profesor || response;
+
+        // Añadir al listado local al principio y actualizar total
+        this.items = [created, ...this.items];
+        this.total += 1;
+        this.totalPages = Math.max(1, Math.ceil(this.total / this.limit));
+
+        this.feedbackMessage = 'Profesor creado correctamente';
+        return created;
+      } catch (err) {
+        this.saveError = err.message || 'Error al crear el profesor';
+        throw err;
+      } finally {
+        this.saving = false;
+      }
+    },
+
+    async updateTeacher(id, teacherData) {
+      this.saving = true;
+      this.saveError = null;
+      this.feedbackMessage = null;
+
+      try {
+        const response = await teacherService.update(id, teacherData);
+        const updated = response.profesor || response;
+
+        // Actualizar en selectedTeacher si coincide
+        if (this.selectedTeacher && (this.selectedTeacher.id === id || this.selectedTeacher._id === id)) {
+          this.selectedTeacher = { ...this.selectedTeacher, ...updated };
+        }
+
+        // Actualizar en el listado de items
+        this.items = this.items.map((item) => {
+          if (item.id === id || item._id === id) {
+            return { ...item, ...updated };
+          }
+          return item;
+        });
+
+        this.feedbackMessage = 'Profesor actualizado correctamente';
+        return updated;
+      } catch (err) {
+        this.saveError = err.message || 'Error al actualizar el profesor';
+        throw err;
+      } finally {
+        this.saving = false;
+      }
+    },
+
+    clearFeedback() {
+      this.feedbackMessage = null;
+      this.saveError = null;
     }
   }
 });

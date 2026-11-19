@@ -142,6 +142,6 @@ Ninguna requerida tras la generación e integración de componentes y tests.
 
 ## COMMITS RELACIONADOS
 
-commit x --> Implementación listado paginado y detalle de profesores (Iteración 13)
+commit 6cd5568 --> 13 Implementación listado paginado y detalle de profesores
 
 
