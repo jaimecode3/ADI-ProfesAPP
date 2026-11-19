@@ -51,6 +51,19 @@
             </p>
           </div>
         </div>
+
+        <!-- Vista de Detalle de Profesor si hay uno seleccionado -->
+        <div v-if="teachersStore.selectedTeacher || teachersStore.selectedTeacherId" class="detail-wrapper">
+          <TeacherDetail
+            :teacher-id="teachersStore.selectedTeacherId"
+            @back="handleBackToList"
+          />
+        </div>
+
+        <!-- Vista del Listado Público Paginado si no hay profesor en detalle -->
+        <div v-else class="list-wrapper">
+          <TeacherList @select-teacher="handleSelectTeacher" />
+        </div>
       </section>
     </main>
   </div>
@@ -59,17 +72,23 @@
 <script>
 import NavBar from '@/components/NavBar.vue';
 import LoginForm from '@/components/LoginForm.vue';
+import TeacherList from '@/components/TeacherList.vue';
+import TeacherDetail from '@/components/TeacherDetail.vue';
 import { useSessionStore } from '@/stores/session';
+import { useTeachersStore } from '@/stores/teachers';
 
 export default {
   name: 'App',
   components: {
     NavBar,
-    LoginForm
+    LoginForm,
+    TeacherList,
+    TeacherDetail
   },
   setup() {
     const sessionStore = useSessionStore();
-    return { sessionStore };
+    const teachersStore = useTeachersStore();
+    return { sessionStore, teachersStore };
   },
   data() {
     return {
@@ -79,6 +98,12 @@ export default {
   methods: {
     handleLoginSuccess() {
       this.showLoginModal = false;
+    },
+    handleSelectTeacher(id) {
+      // La navegación reactiva se realiza por medio del estado en teachersStore
+    },
+    handleBackToList() {
+      this.teachersStore.clearSelectedTeacher();
     }
   }
 };
@@ -147,5 +172,10 @@ body {
   background-color: #f1f3f5;
   border-radius: 4px;
   color: #495057;
+}
+
+.detail-wrapper,
+.list-wrapper {
+  margin-top: 25px;
 }
 </style>

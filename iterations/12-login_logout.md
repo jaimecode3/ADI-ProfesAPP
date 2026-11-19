@@ -9,9 +9,10 @@ Permitir que un usuario inicie y cierre sesión a la app y que la aplicación mu
 ### Requisitos
 
 - Tener un formulario de login con email y contraseña.
-- Validar el formulario antes de enviarlo: ambos campos obligatorios y el email con formato válido. Los errores se muestran junto al campo correspondiente.
-- Si las credenciales son correctas, el usuario queda autenticado y la interfaz pasa a mostrar su nombre o email.
-- Si las credenciales son incorrectas o el backend falla, muestra mensaje de error y deja introdcuir de neuvo.
+- Validar el formulario antes de enviarlo: ambos campos obligatorios y el email con formato válido.
+- Los errores se muestran junto al campo correspondiente.
+- Si las credenciales están bien el usuario queda autenticado y la interfaz pasa a mostrar su nombre o email.
+- Si las credenciales dan error o el backend falla, muestra mensaje de error y deja introdcuir de neuvo.
 - Mientras haya sesión iniciada, se muestra de forma visible quién es el usuario y un botón de cerrar sesión. Sin sesión, se muestra la opción de iniciar sesión.
 - Al cerrar sesión, la interfaz se actualiza y deja de mostrar cualquier información privada del usuario.
 - La información de la sesión se guarda en un único lugar compartido por toda la aplicación.
@@ -19,15 +20,6 @@ Permitir que un usuario inicie y cierre sesión a la app y que la aplicación mu
 - Si el token caduca o inválido, se cierra la sesión y se avisa al usuario.
 - Se puede entrar a las partes públicas de la app sin iniciar sesión
 
-### Criterios de aceptación
-
-1. Login con un usuario de prueba correcto: se muestra su nombre o email y el botón de cerrar sesión.
-2. Login con contraseña incorrecta: se muestra un mensaje de error y vuelve a login.
-3. Enviar el formulario vacío o con un email mal escrito: aparecen los erroes de validación y no se hace ninguna petición al backend.
-4. Con el backend apagado: se muestra un mensaje de error de conexión y el formulario sigue utilizable.
-6. Al cerrar sesión, desaparece el nombre del usuario y vuelve a aparecer la opción de iniciar sesión.
-7. Recargar la página con la sesión iniciada mantiene al usuario autenticado.
-8. Recargar la página tras cerrar sesión no restaura la sesión.
 
 ### Fuera de alcance
 
@@ -116,7 +108,6 @@ Permitir que un usuario inicie y cierre sesión a la app y que la aplicación mu
 
 
 
-
 ## AI_LOG
 
 ### Herramienta usada
@@ -125,6 +116,8 @@ Permitir que un usuario inicie y cierre sesión a la app y que la aplicación mu
 - Tipo: modelo en la nube
 
 ### Uso realizado
+
+Se ha ejecutado el plan y testplan para crear las correspondientes pruebas, se han creado test unitarios aparte de implementar todo lo relacionado con el login, logout y manejo de sesiones según la sesión iniciada.
 
 ### Prompt importante 1
 
@@ -136,9 +129,13 @@ El plan para la Iteración 12 (login_logout) ha sido redactado e integrado direc
 
 ### Decisión del estudiante
 
+Se ha decidido acotar esta iteracion a toda la parte del login y logout, ademas de gestionar la parte de las sesiones, todo en la misma iteración. Esto con el fin de optimizar mejor el uso de tokens con la IA y agilizar el proceso.
+
 ### Correcciones manuales
+
+No se han aplicado
 
 ## COMMITS RELACIONADOS
 
-commit x -->  
+commit  e515c56 -->  12 login y logout y sesion mantenible, plan,testplan, implement y pruebas
 
