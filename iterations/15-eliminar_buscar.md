@@ -151,9 +151,9 @@ Se optó por integrar la barra de búsqueda y filtros directamente en TeacherLis
 
 ### Correcciones manuales
 
-Ninguna corrección manual adicional requerida.
+Ninguna corrección manual.
 
 ## COMMITS RELACIONADOS
 
-commit x --> Implementación borrado de profesores y búsqueda/filtrado público (Iteración 15)
+commit 516ef629 -->  15 eliminar y buscar profesores
 

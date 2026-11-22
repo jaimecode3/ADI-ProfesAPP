@@ -19,9 +19,17 @@
           class="btn btn-edit"
           @click="handleEdit"
           data-testid="btn-edit-teacher"
+          :disabled="teachersStore.saving"
         >
           ✏️ Editar Profesor
         </button>
+        <span
+          v-else-if="!sessionStore.isAuthenticated"
+          class="guest-info-badge"
+          data-testid="guest-permission-notice"
+        >
+          ℹ️ Inicia sesión para editar o borrar
+        </span>
       </div>
     </div>
 
@@ -205,6 +213,14 @@ export default {
 
 .btn-edit:hover {
   background-color: #2b6cb0;
+}
+
+.guest-info-badge {
+  font-size: 0.85rem;
+  color: #718096;
+  background-color: #edf2f7;
+  padding: 6px 12px;
+  border-radius: 4px;
 }
 
 .btn {

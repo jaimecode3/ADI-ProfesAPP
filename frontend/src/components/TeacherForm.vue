@@ -52,8 +52,8 @@
         </span>
       </div>
 
-      <div class="form-group">
-        <label for="nivel_educativo_imparte">Nivel educativo que imparte</label>
+      <div class="form-group" :class="{ 'has-error': errors.nivel_educativo_imparte }">
+        <label for="nivel_educativo_imparte">Nivel educativo que imparte <span class="required">*</span></label>
         <input
           id="nivel_educativo_imparte"
           v-model="formData.nivel_educativo_imparte"
@@ -61,6 +61,9 @@
           placeholder="Ej. Secundaria, Bachillerato, Universidad"
           data-testid="input-nivel"
         />
+        <span v-if="errors.nivel_educativo_imparte" class="error-msg" data-testid="error-nivel">
+          {{ errors.nivel_educativo_imparte }}
+        </span>
       </div>
 
       <div class="form-group" :class="{ 'has-error': errors.precio_hora }">
@@ -182,6 +185,7 @@ export default {
       this.errors = {
         nombre: null,
         tematica_imparte: null,
+        nivel_educativo_imparte: null,
         precio_hora: null
       };
       let isValid = true;
@@ -190,11 +194,20 @@ export default {
       if (!trimmedNombre) {
         this.errors.nombre = 'El campo nombre es obligatorio';
         isValid = false;
+      } else if (trimmedNombre.length > 100) {
+        this.errors.nombre = 'El nombre no puede superar los 100 caracteres';
+        isValid = false;
       }
 
       const trimmedTematica = (this.formData.tematica_imparte || '').trim();
       if (!trimmedTematica) {
         this.errors.tematica_imparte = 'El área o temática de enseñanza es obligatoria';
+        isValid = false;
+      }
+
+      const trimmedNivel = (this.formData.nivel_educativo_imparte || '').trim();
+      if (!trimmedNivel) {
+        this.errors.nivel_educativo_imparte = 'El nivel educativo es obligatorio';
         isValid = false;
       }
 

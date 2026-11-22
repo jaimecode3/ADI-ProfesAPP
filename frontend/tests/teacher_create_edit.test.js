@@ -181,11 +181,13 @@ describe('Iteración 14 - Crear y Editar Profesores', () => {
         formData: {
           nombre: 'Elena',
           tematica_imparte: 'Inglés',
+          nivel_educativo_imparte: 'Secundaria',
           precio_hora: '18'
         },
         errors: {
           nombre: null,
           tematica_imparte: null,
+          nivel_educativo_imparte: null,
           precio_hora: null
         }
       };
@@ -195,6 +197,7 @@ describe('Iteración 14 - Crear y Editar Profesores', () => {
       expect(isValid).toBe(true);
       expect(ctx.errors.nombre).toBeNull();
       expect(ctx.errors.tematica_imparte).toBeNull();
+      expect(ctx.errors.nivel_educativo_imparte).toBeNull();
       expect(ctx.errors.precio_hora).toBeNull();
     });
   });
