@@ -92,6 +92,7 @@
             :teacher-id="teachersStore.selectedTeacherId"
             @back="handleBackToList"
             @edit="handleStartEdit"
+            @delete-success="handleDeleteSuccess"
           />
         </div>
 
@@ -162,6 +163,10 @@ export default {
     handleStartEdit(teacher) {
       this.editingTeacher = teacher;
       this.currentView = 'edit';
+    },
+    handleDeleteSuccess() {
+      this.currentView = 'list';
+      this.teachersStore.clearSelectedTeacher();
     },
     handleCancelForm() {
       if (this.currentView === 'edit') {

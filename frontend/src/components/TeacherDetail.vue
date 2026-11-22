@@ -4,14 +4,25 @@
       <button class="btn btn-back" @click="goBack" data-testid="btn-back">
         &larr; Volver al listado
       </button>
-      <button
-        v-if="sessionStore.isAuthenticated && teachersStore.selectedTeacher"
-        class="btn btn-edit"
-        @click="handleEdit"
-        data-testid="btn-edit-teacher"
-      >
-        ✏️ Editar Profesor
-      </button>
+      <div class="detail-actions-right">
+        <button
+          v-if="sessionStore.isAuthenticated && teachersStore.selectedTeacher"
+          class="btn btn-delete"
+          @click="confirmDelete"
+          data-testid="btn-detail-delete"
+          :disabled="teachersStore.saving"
+        >
+          🗑️ Borrar
+        </button>
+        <button
+          v-if="sessionStore.isAuthenticated && teachersStore.selectedTeacher"
+          class="btn btn-edit"
+          @click="handleEdit"
+          data-testid="btn-edit-teacher"
+        >
+          ✏️ Editar Profesor
+        </button>
+      </div>
     </div>
 
     <!-- Indicador de carga -->
@@ -95,7 +106,7 @@ export default {
       default: null
     }
   },
-  emits: ['back', 'edit'],
+  emits: ['back', 'edit', 'delete-success'],
   setup() {
     const teachersStore = useTeachersStore();
     const sessionStore = useSessionStore();
@@ -113,6 +124,21 @@ export default {
     },
     handleEdit() {
       this.$emit('edit', this.teachersStore.selectedTeacher);
+    },
+    async confirmDelete() {
+      if (!this.teachersStore.selectedTeacher) return;
+      const teacherName = this.formatName(this.teachersStore.selectedTeacher);
+      const confirmFn = typeof window !== 'undefined' && window.confirm ? window.confirm : globalThis.confirm;
+      const confirmed = confirmFn ? confirmFn(`¿Estás seguro de que deseas eliminar al profesor "${teacherName}"?`) : true;
+      if (confirmed) {
+        try {
+          const id = this.teachersStore.selectedTeacher.id || this.teachersStore.selectedTeacher._id;
+          await this.teachersStore.deleteTeacher(id);
+          this.$emit('delete-success');
+        } catch (err) {
+          // El error se gestiona en teachersStore.saveError
+        }
+      }
     },
     handleRetry() {
       const idToFetch = this.teacherId || this.teachersStore.selectedTeacherId;
@@ -154,6 +180,22 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.detail-actions-right {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.btn-delete {
+  background-color: #fff5f5;
+  color: #e53e3e;
+  border: 1px solid #feb2b2;
+}
+
+.btn-delete:hover:not(:disabled) {
+  background-color: #fed7d7;
 }
 
 .btn-edit {

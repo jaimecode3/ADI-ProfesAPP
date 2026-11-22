@@ -10,7 +10,7 @@ Permitir crear un profesor nuevo y editar uno existente desde un formulario, val
 
 - Solo un usuario con sesión iniciada puede crear profesores. Sin sesión no se ofrece la opción de crear.
 - Hay un formulario para crear un profesor con los datos que pide el backend (por ejemplo nombre, apellido, materias que imparte, nivel educativo y descripción).
-- Los campos obligatorios y sus formatos o límites se validan antes de enviar. Los errores aparecen junto a cada campo y, si hay alguno, no se hace la petición al backend.
+- Los campos obligatorios y sus formatos o límites se validan antes de enviar. Los errores aparecen junto a cada campo y, si hay alguno, no se hace la petición al bakend.
 - Mientras se guarda, el botón queda deshabilitado y se indica que se está guardando.
 - Si la creación sale bien, se muestra un mensaje de confirmación y el nuevo profesor aparece en el listado sin recargar la página.
 - Solo se puede editar un profesor si se tiene permiso para ello según las reglas del backend. Si no, la opción de editar no se ofrece.
@@ -134,7 +134,7 @@ Se ha implementado la creación y edición de profesores conforme a la especific
 
 ### Prompt importante 1
 
-"ahora, realiza la implementacion necesaria para cubrir lo propuesto en esta iteracion de iterations/14-crear_editar.md , segun spec, plan y testplan. modifica resultado obtenido en test plan segun los resultados obtenidos y optimiza el uso de tokens. Completa uso realizado en ailog"
+ahora, realiza la implementacion necesaria para cubrir lo propuesto en esta iteracion de iterations/14-crear_editar.md , segun spec, plan y testplan. modifica resultado obtenido en test plan segun los resultados obtenidos y optimiza el uso de tokens.
 
 ### Resultado
 
@@ -150,6 +150,6 @@ Ninguna corrección manual adicional requerida.
 
 ## COMMITS RELACIONADOS
 
-commit x --> Implementación creación y edición de profesores (Iteración 14)
+commit ad283d8 --> Implementación creación y edición de profesores
 
 

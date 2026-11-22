@@ -5,6 +5,59 @@
       <p class="subtitle">Encuentra a los mejores profesionales para tus clases particulares</p>
     </div>
 
+    <!-- Barra de búsqueda y filtros -->
+    <div class="search-filter-card" data-testid="search-filter-card">
+      <form class="search-form" @submit.prevent="handleSearch">
+        <div class="filter-group">
+          <label for="filter-nombre">Nombre:</label>
+          <input
+            id="filter-nombre"
+            v-model="localFilters.nombre"
+            type="text"
+            placeholder="Buscar por nombre..."
+            data-testid="input-filter-nombre"
+          />
+        </div>
+
+        <div class="filter-group">
+          <label for="filter-materia">Materia / Temática:</label>
+          <input
+            id="filter-materia"
+            v-model="localFilters.materia"
+            type="text"
+            placeholder="Ej. Matemáticas, Física..."
+            data-testid="input-filter-materia"
+          />
+        </div>
+
+        <div class="filter-group">
+          <label for="filter-nivel">Nivel Educativo:</label>
+          <input
+            id="filter-nivel"
+            v-model="localFilters.nivel_educativo"
+            type="text"
+            placeholder="Ej. Primaria, ESO..."
+            data-testid="input-filter-nivel"
+          />
+        </div>
+
+        <div class="filter-actions">
+          <button type="submit" class="btn btn-search" data-testid="btn-search">
+            🔍 Buscar
+          </button>
+          <button
+            v-if="hasFiltersApplied"
+            type="button"
+            class="btn btn-clear-filters"
+            @click="handleClearFilters"
+            data-testid="btn-clear-filters"
+          >
+            ✖ Limpiar filtros
+          </button>
+        </div>
+      </form>
+    </div>
+
     <!-- Indicador de carga -->
     <div v-if="teachersStore.loading" class="state-container loading-state" data-testid="loading-state">
       <div class="spinner"></div>
@@ -20,11 +73,23 @@
       </button>
     </div>
 
-    <!-- Sin datos (lista vacía) -->
+    <!-- Sin datos / Sin resultados tras búsqueda -->
     <div v-else-if="teachersStore.items.length === 0" class="state-container empty-state" data-testid="empty-state">
       <div class="empty-icon">ℹ️</div>
-      <p class="empty-title">No hay profesores disponibles</p>
-      <p class="empty-desc">Actualmente no hay profesores registrados o para esta página.</p>
+      <p class="empty-title">
+        {{ hasFiltersApplied ? 'Sin resultados para la búsqueda' : 'No hay profesores disponibles' }}
+      </p>
+      <p class="empty-desc">
+        {{ hasFiltersApplied ? 'No se encontraron profesores con los criterios especificados.' : 'Actualmente no hay profesores registrados o para esta página.' }}
+      </p>
+      <button
+        v-if="hasFiltersApplied"
+        class="btn btn-secondary mt-10"
+        @click="handleClearFilters"
+        data-testid="btn-empty-clear-filters"
+      >
+        Mostrar todos los profesores
+      </button>
     </div>
 
     <!-- Lista de profesores -->
@@ -63,12 +128,21 @@
               </div>
             </div>
 
-            <p v-if="teacher.nivel_educativo" class="teacher-level">
-              <span class="label">Nivel:</span> {{ teacher.nivel_educativo }}
+            <p v-if="teacher.nivel_educativo || teacher.nivel_educativo_imparte" class="teacher-level">
+              <span class="label">Nivel:</span> {{ teacher.nivel_educativo || teacher.nivel_educativo_imparte }}
             </p>
           </div>
 
           <div class="card-footer">
+            <button
+              v-if="sessionStore.isAuthenticated"
+              class="btn btn-delete"
+              @click.stop="confirmDelete(teacher)"
+              data-testid="btn-delete-teacher"
+              :disabled="teachersStore.saving"
+            >
+              🗑️ Borrar
+            </button>
             <button class="btn btn-detail" @click.stop="selectTeacher(teacher)" data-testid="btn-view-detail">
               Ver detalle
             </button>
@@ -106,13 +180,29 @@
 
 <script>
 import { useTeachersStore } from '@/stores/teachers';
+import { useSessionStore } from '@/stores/session';
 
 export default {
   name: 'TeacherList',
   emits: ['select-teacher'],
   setup() {
     const teachersStore = useTeachersStore();
-    return { teachersStore };
+    const sessionStore = useSessionStore();
+    return { teachersStore, sessionStore };
+  },
+  data() {
+    return {
+      localFilters: {
+        nombre: this.teachersStore.filters.nombre || '',
+        materia: this.teachersStore.filters.materia || '',
+        nivel_educativo: this.teachersStore.filters.nivel_educativo || ''
+      }
+    };
+  },
+  computed: {
+    hasFiltersApplied() {
+      return this.teachersStore.hasActiveFilters();
+    }
   },
   mounted() {
     if (this.teachersStore.items.length === 0 && !this.teachersStore.loading) {
@@ -120,6 +210,17 @@ export default {
     }
   },
   methods: {
+    handleSearch() {
+      this.teachersStore.setFilters({ ...this.localFilters });
+    },
+    handleClearFilters() {
+      this.localFilters = {
+        nombre: '',
+        materia: '',
+        nivel_educativo: ''
+      };
+      this.teachersStore.clearFilters();
+    },
     handleRetry() {
       this.teachersStore.fetchTeachers(this.teachersStore.page);
     },
@@ -133,9 +234,22 @@ export default {
       this.$emit('select-teacher', id);
       this.teachersStore.fetchTeacherById(id);
     },
+    async confirmDelete(teacher) {
+      const id = teacher.id || teacher._id;
+      const teacherName = this.formatTeacherName(teacher);
+      const confirmFn = typeof window !== 'undefined' && window.confirm ? window.confirm : globalThis.confirm;
+      const confirmed = confirmFn ? confirmFn(`¿Estás seguro de que deseas eliminar al profesor "${teacherName}"?`) : true;
+      if (confirmed) {
+        try {
+          await this.teachersStore.deleteTeacher(id);
+        } catch (err) {
+          // El error se gestiona en teachersStore.saveError
+        }
+      }
+    },
     formatTeacherName(teacher) {
-      if (teacher.nombre && teacher.apellidos) {
-        return `${teacher.nombre} ${teacher.apellidos}`;
+      if (teacher.nombre && (teacher.apellido || teacher.apellidos)) {
+        return `${teacher.nombre} ${teacher.apellido || teacher.apellidos}`;
       }
       return teacher.nombre || teacher.usuario || 'Profesor';
     },
@@ -145,6 +259,12 @@ export default {
       }
       if (typeof teacher.materias === 'string' && teacher.materias.trim()) {
         return teacher.materias.split(',').map((s) => s.trim());
+      }
+      if (Array.isArray(teacher.areas_ensenanza)) {
+        return teacher.areas_ensenanza;
+      }
+      if (typeof teacher.tematica_imparte === 'string' && teacher.tematica_imparte.trim()) {
+        return teacher.tematica_imparte.split(',').map((s) => s.trim());
       }
       if (teacher.materia) {
         return [teacher.materia];
@@ -172,6 +292,72 @@ export default {
 .subtitle {
   color: #666;
   margin: 0;
+}
+
+/* Buscador */
+.search-filter-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.search-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  align-items: flex-end;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-group label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #4a5568;
+  margin-bottom: 5px;
+}
+
+.filter-group input {
+  padding: 8px 12px;
+  border: 1px solid #cbd5e0;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.btn-search {
+  background-color: #2b6cb0;
+  color: white;
+  padding: 8px 14px;
+}
+
+.btn-search:hover {
+  background-color: #2c5282;
+}
+
+.btn-clear-filters {
+  background-color: #edf2f7;
+  color: #4a5568;
+  padding: 8px 12px;
+}
+
+.btn-clear-filters:hover {
+  background-color: #e2e8f0;
+}
+
+.mt-10 {
+  margin-top: 12px;
 }
 
 .state-container {
@@ -320,7 +506,9 @@ export default {
 }
 
 .card-footer {
-  text-align: right;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   border-top: 1px solid #edf2f7;
   padding-top: 10px;
 }
@@ -341,6 +529,25 @@ export default {
 
 .btn-detail:hover {
   background-color: #2b6cb0;
+}
+
+.btn-delete {
+  background-color: #fff5f5;
+  color: #e53e3e;
+  border: 1px solid #feb2b2;
+}
+
+.btn-delete:hover:not(:disabled) {
+  background-color: #fed7d7;
+}
+
+.btn-secondary {
+  background-color: #4a5568;
+  color: white;
+}
+
+.btn-secondary:hover {
+  background-color: #2d3748;
 }
 
 .btn-retry {

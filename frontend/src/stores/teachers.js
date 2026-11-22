@@ -16,10 +16,23 @@ export const useTeachersStore = defineStore('teachers', {
     detailError: null,
     saving: false,
     saveError: null,
-    feedbackMessage: null
+    feedbackMessage: null,
+    filters: {
+      nombre: '',
+      materia: '',
+      nivel_educativo: ''
+    }
   }),
 
   actions: {
+    hasActiveFilters() {
+      return Boolean(
+        (this.filters.nombre && this.filters.nombre.trim()) ||
+        (this.filters.materia && this.filters.materia.trim()) ||
+        (this.filters.nivel_educativo && this.filters.nivel_educativo.trim())
+      );
+    },
+
     async fetchTeachers(page = null) {
       if (page !== null) {
         this.page = page;
@@ -28,10 +41,21 @@ export const useTeachersStore = defineStore('teachers', {
       this.error = null;
 
       try {
-        const response = await teacherService.list({
-          page: this.page,
-          limit: this.limit
-        });
+        let response;
+        if (this.hasActiveFilters()) {
+          response = await teacherService.search({
+            nombre: this.filters.nombre?.trim() || undefined,
+            materia: this.filters.materia?.trim() || undefined,
+            nivel_educativo: this.filters.nivel_educativo?.trim() || undefined,
+            page: this.page,
+            limit: this.limit
+          });
+        } else {
+          response = await teacherService.list({
+            page: this.page,
+            limit: this.limit
+          });
+        }
 
         let profesores = [];
         let total = 0;
@@ -50,11 +74,38 @@ export const useTeachersStore = defineStore('teachers', {
         this.total = total;
         this.totalPages = Math.max(1, Math.ceil(this.total / this.limit));
       } catch (err) {
-        this.error = err.message || 'Error al cargar el listado de profesores';
-        this.items = [];
+        // En búsqueda, si el backend responde 404 significa que no hay profesores con esos filtros
+        if (err && err.status === 404) {
+          this.items = [];
+          this.total = 0;
+          this.totalPages = 1;
+        } else {
+          this.error = err.message || 'Error al cargar el listado de profesores';
+          this.items = [];
+        }
       } finally {
         this.loading = false;
       }
+    },
+
+    async setFilters(newFilters = {}) {
+      this.filters = {
+        nombre: newFilters.nombre || '',
+        materia: newFilters.materia || '',
+        nivel_educativo: newFilters.nivel_educativo || ''
+      };
+      this.page = 1;
+      await this.fetchTeachers(1);
+    },
+
+    async clearFilters() {
+      this.filters = {
+        nombre: '',
+        materia: '',
+        nivel_educativo: ''
+      };
+      this.page = 1;
+      await this.fetchTeachers(1);
     },
 
     async fetchTeacherById(id) {
@@ -92,7 +143,6 @@ export const useTeachersStore = defineStore('teachers', {
         const response = await teacherService.create(teacherData);
         const created = response.profesor || response;
 
-        // Añadir al listado local al principio y actualizar total
         this.items = [created, ...this.items];
         this.total += 1;
         this.totalPages = Math.max(1, Math.ceil(this.total / this.limit));
@@ -116,12 +166,10 @@ export const useTeachersStore = defineStore('teachers', {
         const response = await teacherService.update(id, teacherData);
         const updated = response.profesor || response;
 
-        // Actualizar en selectedTeacher si coincide
         if (this.selectedTeacher && (this.selectedTeacher.id === id || this.selectedTeacher._id === id)) {
           this.selectedTeacher = { ...this.selectedTeacher, ...updated };
         }
 
-        // Actualizar en el listado de items
         this.items = this.items.map((item) => {
           if (item.id === id || item._id === id) {
             return { ...item, ...updated };
@@ -133,6 +181,35 @@ export const useTeachersStore = defineStore('teachers', {
         return updated;
       } catch (err) {
         this.saveError = err.message || 'Error al actualizar el profesor';
+        throw err;
+      } finally {
+        this.saving = false;
+      }
+    },
+
+    async deleteTeacher(id) {
+      this.saving = true;
+      this.saveError = null;
+      this.feedbackMessage = null;
+
+      try {
+        await teacherService.remove(id);
+
+        if (this.selectedTeacher && (this.selectedTeacher.id === id || this.selectedTeacher._id === id)) {
+          this.selectedTeacher = null;
+          this.selectedTeacherId = null;
+        }
+
+        // Si solo queda un elemento en la página actual y no estamos en la página 1, retroceder de página
+        const isLastOnPage = this.items.length <= 1;
+        if (isLastOnPage && this.page > 1) {
+          this.page -= 1;
+        }
+
+        this.feedbackMessage = 'Profesor eliminado correctamente';
+        await this.fetchTeachers(this.page);
+      } catch (err) {
+        this.saveError = err.message || 'Error al eliminar el profesor';
         throw err;
       } finally {
         this.saving = false;
