@@ -106,6 +106,72 @@
         </span>
       </div>
 
+      <div class="form-group slots-group">
+        <label>Franjas horarias (opcional)</label>
+        <p class="slots-hint">Elige un día posterior a hoy y una hora de inicio/fin para cada franja. Formatos: día <code>AAAA-MM-DD</code> y hora <code>HH:MM</code> (24h).</p>
+        <div class="slot-input-row">
+          <el-input
+            v-model="slotInput.fecha"
+            type="date"
+            data-testid="input-slot-fecha"
+            placeholder="AAAA-MM-DD"
+            :min="minSlotDate"
+            :class="{ 'is-error': slotInputErrors.fecha }"
+          />
+          <el-input
+            v-model="slotInput.horaInicio"
+            type="time"
+            data-testid="input-slot-inicio"
+            placeholder="HH:MM"
+            :class="{ 'is-error': slotInputErrors.horaInicio || slotInputErrors.horaFin }"
+          />
+          <el-input
+            v-model="slotInput.horaFin"
+            type="time"
+            data-testid="input-slot-fin"
+            placeholder="HH:MM"
+            :class="{ 'is-error': slotInputErrors.horaFin }"
+          />
+          <el-button
+            type="success"
+            data-testid="btn-add-slot"
+            @click="addSlot"
+          >
+            Añadir franja
+          </el-button>
+        </div>
+        <span v-if="slotInputErrors.fecha" class="error-msg" data-testid="error-slot-fecha">
+          {{ slotInputErrors.fecha }}
+        </span>
+        <span v-if="slotInputErrors.horaInicio" class="error-msg" data-testid="error-slot-inicio">
+          {{ slotInputErrors.horaInicio }}
+        </span>
+        <span v-if="slotInputErrors.horaFin" class="error-msg" data-testid="error-slot-fin">
+          {{ slotInputErrors.horaFin }}
+        </span>
+        <span v-if="slotInputErrors.general" class="error-msg" data-testid="error-slot-general">
+          {{ slotInputErrors.general }}
+        </span>
+
+        <ul v-if="slots.length" class="slots-list" data-testid="slot-list">
+          <li v-for="(slot, idx) in slots" :key="slot.fecha_hora_inicio + '-' + idx" class="slot-item">
+            <span data-testid="slot-label">{{ formatSlotLabel(slot) }}</span>
+            <el-button
+              type="danger"
+              size="small"
+              :data-testid="`btn-remove-slot-${idx}`"
+              @click="removeSlot(idx)"
+            >
+              Quitar
+            </el-button>
+          </li>
+        </ul>
+        <p v-else class="slots-empty">Sin franjas añadidas. Puedes crear el profesor sin franjas y añadirlas después.</p>
+        <span v-if="errors.horarios" class="error-msg" data-testid="error-horarios">
+          {{ errors.horarios }}
+        </span>
+      </div>
+
       <div class="form-actions">
         <el-button
           type="default"
@@ -162,13 +228,34 @@ export default {
         tematica_imparte: null,
         nivel_educativo_imparte: null,
         biografia: null,
-        precio_hora: null
-      }
+        precio_hora: null,
+        horarios: null
+      },
+      slotInput: {
+        fecha: '',
+        horaInicio: '',
+        horaFin: ''
+      },
+      slotInputErrors: {
+        fecha: null,
+        horaInicio: null,
+        horaFin: null,
+        general: null
+      },
+      slots: []
     };
   },
   computed: {
     isEditMode() {
       return Boolean(this.teacher && (this.teacher.id || this.teacher._id));
+    },
+    minSlotDate() {
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const y = tomorrow.getFullYear();
+      const m = String(tomorrow.getMonth() + 1).padStart(2, '0');
+      const d = String(tomorrow.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     }
   },
   mounted() {
@@ -192,7 +279,146 @@ export default {
           precio_hora: this.teacher.precio_hora !== undefined ? String(this.teacher.precio_hora) : '',
           biografia: this.teacher.biografia || this.teacher.descripcion || ''
         };
+
+        const existing = this.teacher.horarios || this.teacher.disponibilidad || [];
+        if (Array.isArray(existing)) {
+          this.slots = existing
+            .filter((s) => s && s.fecha_hora_inicio && s.fecha_hora_fin)
+            .map((s) => ({
+              fecha_hora_inicio: s.fecha_hora_inicio,
+              fecha_hora_fin: s.fecha_hora_fin
+            }));
+        }
+      } else {
+        this.slots = [];
       }
+      this.slotInput = { fecha: '', horaInicio: '', horaFin: '' };
+      this.slotInputErrors = { fecha: null, horaInicio: null, horaFin: null, general: null };
+    },
+
+    isValidDateFormat(fecha) {
+      if (typeof fecha !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return false;
+      const [y, m, d] = fecha.split('-').map(Number);
+      if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+      const dt = new Date(y, m - 1, d);
+      return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+    },
+
+    isValidTimeFormat(hora) {
+      return typeof hora === 'string' && /^([01]\d|2[0-3]):([0-5]\d)$/.test(hora);
+    },
+
+    isFutureDate(fecha) {
+      if (!this.isValidDateFormat(fecha)) return false;
+      const [y, m, d] = fecha.split('-').map(Number);
+      const slotDay = new Date(y, m - 1, d);
+      slotDay.setHours(0, 0, 0, 0);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return slotDay.getTime() > today.getTime();
+    },
+
+    timeToMinutes(hora) {
+      const [h, min] = hora.split(':').map(Number);
+      return h * 60 + min;
+    },
+
+    buildSlotISO(fecha, hora) {
+      const dt = new Date(`${fecha}T${hora}:00`);
+      if (Number.isNaN(dt.getTime())) return null;
+      return dt.toISOString();
+    },
+
+    slotsOverlap(aInicio, aFin, bInicio, bFin) {
+      return new Date(aInicio).getTime() < new Date(bFin).getTime() &&
+        new Date(bInicio).getTime() < new Date(aFin).getTime();
+    },
+
+    formatSlotLabel(slot) {
+      if (!slot || !slot.fecha_hora_inicio) return '';
+      const start = new Date(slot.fecha_hora_inicio);
+      const end = slot.fecha_hora_fin ? new Date(slot.fecha_hora_fin) : null;
+      if (Number.isNaN(start.getTime())) return '';
+      const date = start.toLocaleDateString();
+      const time = (d) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+      if (!end || Number.isNaN(end.getTime())) return `${date} ${time(start)}`;
+      return `${date} ${time(start)}-${time(end)}`;
+    },
+
+    validateSlotInput() {
+      const fecha = (this.slotInput.fecha || '').trim();
+      const horaInicio = (this.slotInput.horaInicio || '').trim();
+      const horaFin = (this.slotInput.horaFin || '').trim();
+      this.slotInputErrors = { fecha: null, horaInicio: null, horaFin: null, general: null };
+      let ok = true;
+
+      if (!fecha) {
+        this.slotInputErrors.fecha = 'El día es obligatorio (formato AAAA-MM-DD)';
+        ok = false;
+      } else if (!this.isValidDateFormat(fecha)) {
+        this.slotInputErrors.fecha = 'El día no tiene un formato válido (AAAA-MM-DD) o no existe en el calendario';
+        ok = false;
+      }
+
+      if (!horaInicio) {
+        this.slotInputErrors.horaInicio = 'La hora de inicio es obligatoria (formato HH:MM)';
+        ok = false;
+      } else if (!this.isValidTimeFormat(horaInicio)) {
+        this.slotInputErrors.horaInicio = 'La hora de inicio no tiene un formato válido (HH:MM, 00:00-23:59)';
+        ok = false;
+      }
+
+      if (!horaFin) {
+        this.slotInputErrors.horaFin = 'La hora de fin es obligatoria (formato HH:MM)';
+        ok = false;
+      } else if (!this.isValidTimeFormat(horaFin)) {
+        this.slotInputErrors.horaFin = 'La hora de fin no tiene un formato válido (HH:MM, 00:00-23:59)';
+        ok = false;
+      }
+
+      if (!ok) return null;
+
+      if (!this.isFutureDate(fecha)) {
+        this.slotInputErrors.fecha = 'El día debe ser posterior a hoy';
+        return null;
+      }
+
+      if (this.timeToMinutes(horaInicio) >= this.timeToMinutes(horaFin)) {
+        this.slotInputErrors.general = 'La hora de fin debe ser posterior a la hora de inicio';
+        return null;
+      }
+
+      const isoInicio = this.buildSlotISO(fecha, horaInicio);
+      const isoFin = this.buildSlotISO(fecha, horaFin);
+      if (!isoInicio || !isoFin) {
+        this.slotInputErrors.general = 'El día o la hora no forman una fecha válida';
+        return null;
+      }
+
+      const existing = this.slots || [];
+      if (existing.some((s) => s.fecha_hora_inicio === isoInicio && s.fecha_hora_fin === isoFin)) {
+        this.slotInputErrors.general = 'Esta franja ya ha sido añadida';
+        return null;
+      }
+      if (existing.some((s) => this.slotsOverlap(isoInicio, isoFin, s.fecha_hora_inicio, s.fecha_hora_fin))) {
+        this.slotInputErrors.general = 'Esta franja se solapa con otra ya añadida';
+        return null;
+      }
+
+      return { fecha_hora_inicio: isoInicio, fecha_hora_fin: isoFin };
+    },
+
+    addSlot() {
+      const slot = this.validateSlotInput();
+      if (!slot) return false;
+      if (!Array.isArray(this.slots)) this.slots = [];
+      this.slots.push(slot);
+      this.slotInput = { fecha: '', horaInicio: '', horaFin: '' };
+      return true;
+    },
+
+    removeSlot(index) {
+      if (Array.isArray(this.slots)) this.slots.splice(index, 1);
     },
 
     validate() {
@@ -201,7 +427,8 @@ export default {
         tematica_imparte: null,
         nivel_educativo_imparte: null,
         biografia: null,
-        precio_hora: null
+        precio_hora: null,
+        horarios: null
       };
       let isValid = true;
 
@@ -246,6 +473,23 @@ export default {
         }
       }
 
+      const pendingSlot = this.slotInput || { fecha: '', horaInicio: '', horaFin: '' };
+      if ((pendingSlot.fecha || '').trim() || (pendingSlot.horaInicio || '').trim() || (pendingSlot.horaFin || '').trim()) {
+        this.errors.horarios = 'Tienes una franja a medio rellenar: pulsa "Añadir franja" o vacía el día y las horas';
+        isValid = false;
+      }
+
+      const slots = Array.isArray(this.slots) ? this.slots : [];
+      for (const slot of slots) {
+        const start = slot && slot.fecha_hora_inicio ? new Date(slot.fecha_hora_inicio).getTime() : NaN;
+        const end = slot && slot.fecha_hora_fin ? new Date(slot.fecha_hora_fin).getTime() : NaN;
+        if (!slot || Number.isNaN(start) || Number.isNaN(end) || start >= end) {
+          this.errors.horarios = 'Hay una franja con fechas u horarios no válidos';
+          isValid = false;
+          break;
+        }
+      }
+
       return isValid;
     },
 
@@ -266,6 +510,14 @@ export default {
 
       if (this.formData.precio_hora !== '' && this.formData.precio_hora !== null) {
         payload.precio_hora = Number(this.formData.precio_hora);
+      }
+
+      const slots = Array.isArray(this.slots) ? this.slots : [];
+      if (slots.length) {
+        payload.horarios = slots.map((s) => ({
+          fecha_hora_inicio: s.fecha_hora_inicio,
+          fecha_hora_fin: s.fecha_hora_fin
+        }));
       }
 
       try {
@@ -336,5 +588,43 @@ label {
   margin-top: 24px;
   padding-top: 18px;
   border-top: 1px solid #edf2f7;
+}
+
+.slots-hint {
+  color: #718096;
+  font-size: 0.85rem;
+  margin: 0 0 10px 0;
+}
+
+.slot-input-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: 8px;
+  align-items: start;
+}
+
+.slots-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.slot-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f7fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+
+.slots-empty {
+  color: #718096;
+  font-size: 0.85rem;
+  margin: 10px 0 0 0;
 }
 </style>

@@ -169,3 +169,9 @@ Respecto al alcance mínimo (auth + perfil + listar/detalle de profesores + rese
 - **Seguridad básica:** JWT sin refresh ni revocación, guardado en `localStorage` (vulnerable a XSS); `CORS` abierto; `JWT_SECRET` de ejemplo no válido para producción.
 - **Paginación solo de frontend en el listado visible:** la SPA pagina de 6 en 6 sobre lo recibido; no hay paginación por cursor del lado servidor para grandes volúmenes.
 - **Tests de frontend en entorno `node`:** no usan DOM/navegador real; no hay tests E2E (Playwright/Cypress).
+
+###########################################
+
+- IMPORTANTE: Dado que el segundo recurso es el de las reservas, un profesor tiene franjas horarias a las que un alumno puede hacer una reserva.
+
+En un principio el recurso recundario de las reservas no estaba hecho por lo que se hizo profesores sin tener en cuenta crearlos con franjas horarias. Esto último se cambió de último momento pudiendo quedar inconsistencias en esa parte.
