@@ -34,6 +34,12 @@ export const teacherService = {
     return await http.get(`/profesores/${id}`);
   },
 
+  async getSlots(id) {
+    const res = await http.get(`/profesores/${id}/horarios`);
+    if (Array.isArray(res)) return res;
+    return res.horarios || res.slots || [];
+  },
+
   async create(data) {
     return await http.post('/profesores', data);
   },

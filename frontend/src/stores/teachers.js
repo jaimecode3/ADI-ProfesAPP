@@ -14,6 +14,10 @@ export const useTeachersStore = defineStore('teachers', {
     selectedTeacherId: null,
     detailLoading: false,
     detailError: null,
+    slots: [],
+    slotsTeacherId: null,
+    slotsLoading: false,
+    slotsError: null,
     saving: false,
     saveError: null,
     feedbackMessage: null,
@@ -132,6 +136,32 @@ export const useTeachersStore = defineStore('teachers', {
       this.selectedTeacher = null;
       this.selectedTeacherId = null;
       this.detailError = null;
+      this.slots = [];
+      this.slotsTeacherId = null;
+      this.slotsError = null;
+    },
+
+    async fetchTeacherSlots(id) {
+      if (!id) return [];
+      this.slotsTeacherId = id;
+      this.slotsLoading = true;
+      this.slotsError = null;
+      try {
+        const slots = await teacherService.getSlots(id);
+        this.slots = Array.isArray(slots) ? slots : [];
+        return this.slots;
+      } catch (err) {
+        this.slotsError = err.message || 'Error al cargar las franjas horarias';
+        this.slots = [];
+        return [];
+      } finally {
+        this.slotsLoading = false;
+      }
+    },
+
+    removeSlot(slotId) {
+      if (!slotId) return;
+      this.slots = this.slots.filter((s) => String(s.id) !== String(slotId));
     },
 
     async createTeacher(teacherData) {

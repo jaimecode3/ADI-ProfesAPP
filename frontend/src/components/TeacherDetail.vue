@@ -106,6 +106,43 @@
           <h3>Disponibilidad</h3>
           <p>{{ teachersStore.selectedTeacher.disponibilidad }}</p>
         </div>
+
+        <div class="detail-section" data-testid="teacher-slots-section">
+          <h3>Franjas horarias disponibles</h3>
+          <div v-if="teachersStore.slotsLoading" data-testid="slots-loading">
+            <el-skeleton :rows="3" animated />
+          </div>
+          <div v-else-if="teachersStore.slotsError" data-testid="slots-error">
+            <el-alert :title="teachersStore.slotsError" type="error" show-icon />
+            <el-button type="primary" size="small" style="margin-top: 8px" data-testid="btn-slots-retry" @click="reloadSlots">
+              Reintentar
+            </el-button>
+          </div>
+          <ul v-else-if="teachersStore.slots.length" class="slots-list" data-testid="slots-list">
+            <li v-for="slot in teachersStore.slots" :key="slot.id">
+              {{ formatSlot(slot) }}
+            </li>
+          </ul>
+          <el-empty v-else description="Sin franjas disponibles actualmente." data-testid="slots-empty" />
+        </div>
+
+        <div class="detail-section" data-testid="reserva-section">
+          <ReservaForm
+            v-if="sessionStore.isAuthenticated"
+            :teacher-id="teacherId || teachersStore.selectedTeacherId"
+            :slots="teachersStore.slots"
+            @reserva-success="onReservaSuccess"
+          />
+          <el-alert
+            v-else
+            title="Inicia sesión para reservar"
+            description="Debes iniciar sesión para poder reservar una franja con este profesor."
+            type="info"
+            show-icon
+            data-testid="login-to-book-notice"
+          />
+          <span v-if="reservaFeedback" class="reserva-feedback" data-testid="reserva-feedback">{{ reservaFeedback }}</span>
+        </div>
       </div>
     </el-card>
 
@@ -131,10 +168,13 @@
 <script>
 import { useTeachersStore } from '@/stores/teachers';
 import { useSessionStore } from '@/stores/session';
+import { useReservasStore } from '@/stores/reservas';
+import ReservaForm from '@/components/ReservaForm.vue';
 import { ElMessage } from 'element-plus';
 
 export default {
   name: 'TeacherDetail',
+  components: { ReservaForm },
   props: {
     teacherId: {
       type: [String, Number],
@@ -145,11 +185,13 @@ export default {
   setup() {
     const teachersStore = useTeachersStore();
     const sessionStore = useSessionStore();
-    return { teachersStore, sessionStore };
+    const reservasStore = useReservasStore();
+    return { teachersStore, sessionStore, reservasStore };
   },
   data() {
     return {
-      deleteDialogVisible: false
+      deleteDialogVisible: false,
+      reservaFeedback: ''
     };
   },
   computed: {
@@ -158,15 +200,33 @@ export default {
     }
   },
   mounted() {
-    if (this.teacherId && (!this.teachersStore.selectedTeacher || (this.teachersStore.selectedTeacher.id !== this.teacherId && this.teachersStore.selectedTeacher._id !== this.teacherId))) {
-      this.teachersStore.fetchTeacherById(this.teacherId).catch(err => {
-        if (err?.status === 404) {
-          this.$emit('not-found');
-        }
-      });
-    }
+    this.loadDetailAndSlots();
   },
   methods: {
+    async loadDetailAndSlots() {
+      const id = this.teacherId || this.teachersStore.selectedTeacherId;
+      if (!id) return;
+      const needsTeacher = !this.teachersStore.selectedTeacher ||
+        (String(this.teachersStore.selectedTeacher.id) !== String(id) && String(this.teachersStore.selectedTeacher._id) !== String(id));
+      if (needsTeacher) {
+        try {
+          await this.teachersStore.fetchTeacherById(id);
+        } catch (err) {
+          if (err?.status === 404) this.$emit('not-found');
+          return;
+        }
+      }
+      await this.teachersStore.fetchTeacherSlots(id);
+    },
+    reloadSlots() {
+      const id = this.teacherId || this.teachersStore.selectedTeacherId;
+      if (id) this.teachersStore.fetchTeacherSlots(id);
+    },
+    onReservaSuccess(created) {
+      this.reservaFeedback = '';
+      if (typeof document !== 'undefined') ElMessage.success('Reserva creada correctamente');
+      else this.reservaFeedback = 'Reserva creada correctamente';
+    },
     goBack() {
       this.teachersStore.clearSelectedTeacher();
       this.$emit('back');
@@ -199,10 +259,12 @@ export default {
       }
     },
     handleRetry() {
-      const idToFetch = this.teacherId || this.teachersStore.selectedTeacherId;
-      if (idToFetch) {
-        this.teachersStore.fetchTeacherById(idToFetch);
-      }
+      this.loadDetailAndSlots();
+    },
+    formatSlot(slot) {
+      if (!slot) return '';
+      const fmt = (v) => (v ? new Date(v).toLocaleString() : '');
+      return `${fmt(slot.fecha_hora_inicio)} - ${fmt(slot.fecha_hora_fin)}`;
     },
     formatName(teacher) {
       if (!teacher) return '';
