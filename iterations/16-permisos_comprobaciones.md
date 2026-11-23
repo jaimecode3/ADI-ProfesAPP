@@ -92,6 +92,8 @@ Que la interfaz respete los permisos de cada usuario ocultando o desactivando la
 
 ### Pruebas manuales (UI / HTTP)
 
+> **Pasos para repetir la prueba manual:** sin sesión comprueba que no aparecen los botones de crear ni borrar; con `usuario.b@example.com` entra al detalle de un profesor de `usuario.a` y verifica que no aparecen Editar ni Borrar.
+
 | Caso | Resultado esperado | Resultado obtenido |
 |---|---|---|
 | C1: Restricción de acciones sin sesión en toda la UI | Un visitante sin sesión solo puede consultar el listado, buscar y ver detalles. No ve en ningún sitio botones para crear, editar o borrar profesores. | OK: En `App.vue`, `TeacherList.vue` y `TeacherDetail.vue`, los botones de crear, editar y borrar están estrictamente condicionados a `sessionStore.isAuthenticated`, mostrando badge informativo a visitantes. |
@@ -104,6 +106,8 @@ Que la interfaz respete los permisos de cada usuario ocultando o desactivando la
 | C8: Rechazo de operaciones sin permiso / sesión caducada | Si se intenta una operación de escritura sin token válido o con sesión caducada (401/403), el backend la rechaza, la sesión se limpia y se avisa comprensiblemente al usuario sin corromper el estado. | OK: El interceptor en `http.js` gestiona el 401 cerrando sesión, notificando `sessionExpiredMessage` y redirigiendo hacia la vista de login. |
 
 ### Tests automáticos (Vitest)
+
+> **Ejecución:** `npm run test -- --run tests/permissions_and_general_checks.test.js` (desde `frontend/`) · **Resultado verificado:** suite completa del frontend: 86/86 en verde.
 
 - **`frontend/tests/permissions_and_general_checks.test.js`**:
   - **Permisos y visibilidad reactiva (`TeacherList.vue`, `TeacherDetail.vue`, `App.vue`)**:

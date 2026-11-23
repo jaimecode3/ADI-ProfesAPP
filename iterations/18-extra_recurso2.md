@@ -64,6 +64,8 @@ Poder ver, crear y cancelar reservas con un profesor desde su detalle.
 
 ### Pruebas manuales (UI manual)
 
+> **Pasos para repetir la prueba manual:** sin sesión mira las franjas del detalle (aviso de iniciar sesión en vez de formulario); con sesión reserva una franja (desaparece del selector), compruébala en Mis reservas y cancélala con el modal (vuelve al listado).
+
 | Caso | Resultado esperado | Resultado obtenido |
 |---|---|---|
 | C1: Franjas visibles sin sesión en detalle del profesor | Se muestran las franjas disponibles del profesor. No aparece formulario de reserva; aparece aviso de "inicia sesión para reservar". | OK: sección pública de slots + aviso `login-to-book-notice` |
@@ -82,6 +84,8 @@ Poder ver, crear y cancelar reservas con un profesor desde su detalle.
 | C14: Token caducado (error 401) | Si el backend devuelve 401, se cierra la sesión automáticamente y se avisa al usuario. | OK: interceptor `http` hace `clearSession(true)` + alerta en `App.vue` |
 
 ### Tests automáticos (vitest, jest)
+
+> **Ejecución:** `npm run test -- --run tests/reservas.test.js` (desde `frontend/`) · **Resultado verificado:** suite completa del frontend: 86/86 en verde.
 
 `frontend/tests/reservas.test.js`:
 
@@ -105,7 +109,7 @@ Poder ver, crear y cancelar reservas con un profesor desde su detalle.
   - Abre modal de confirmación al pulsar Cancelar
   - Llama a `cancelReserva` solo al confirmar el modal
 
-Resultados: **10/10 pass en `frontend/tests/reservas.test.js`; suite frontend 77/77 y backend 72/72 en verde**
+Resultados: **12/12 pass en `frontend/tests/reservas.test.js`; suite frontend 86/86 y backend 85/85 en verde**
 
 ## AI_LOG
 

@@ -96,6 +96,8 @@ Los endpoints de lectura son públicos (no requieren autenticación).
 
 ### Pruebas manuales (API / HTTP)
 
+> **Pasos para repetir la prueba manual:** con el backend con seed, pide `GET /api/profesores` (lista con datos), `GET /api/profesores/:id` con id existente e inexistente, y `GET /api/profesores/:id/horarios` en ambos casos; compara códigos y cuerpos con la tabla.
+
 | Caso | Resultado esperado | Resultado obtenido |
 |---|---|---|
 | Listado cuando no hay profesores registrados (`GET /api/profesores`) | Código 200, array de profesores vacío (`[]`) y metadatos de paginación coherentes | Correcto. Código 200 con `{ total: 0, page: 1, limit: 10, totalPages: 0, profesores: [] }` |
@@ -111,7 +113,9 @@ Los endpoints de lectura son públicos (no requieren autenticación).
 
 
 ### Tests automáticos (Jest + Supertest)
-- `tests/testPlanIntegracion02.test.js`: Se ha creado un archivo por separado que contiene los test necesarios para comprobar que todas las pruebas propuestas arriba se cumplan y se obtengan los resultados esperados.
+
+> **Ejecución:** `npx jest tests/testPlanIteracion02.test.js --runInBand` (desde la raíz) · **Resultado verificado:** suite completa del backend: 85/85 en verde.
+- `tests/testPlanIteracion02.test.js`: Se ha creado un archivo por separado que contiene los test necesarios para comprobar que todas las pruebas propuestas arriba se cumplan y se obtengan los resultados esperados.
 
 
 
@@ -128,7 +132,7 @@ Se usó IA para:
 
 - Crear la paginación de los profesores y el visionado de sus datos, además de sus horarios.
 - generar los acrhivos y su código (`src/models/teacherModel.js`, `src/controllers/teacherController.js`, además de crear la capa de rutas e integración `src/routes/teacherRoutes.js` y `src/app.js`).
-- generar las pruebas de integración automatizadas (`tests/testPlanIntegracion02.test.js`).
+- generar las pruebas de integración automatizadas (`tests/testPlanIteracion02.test.js`).
 
 ### Prompt importante 1
 estamos en la iteration 02-listado_detalle_profesores.md, recuerda PROJECT_SPEC.md y ARCHITECTURE.md y con la informacion de la iteracion implementa solo lo que esta especificado. Intenta usar el menor numero de tokens posibles, sin tareas extra. pregutntame lo necesario.

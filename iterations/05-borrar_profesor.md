@@ -53,6 +53,8 @@ Implementar la funcionalidad de borrado de profesor
 
 ### Pruebas manuales (API / HTTP)
 
+> **Pasos para repetir la prueba manual:** borra con `DELETE /api/profesores/:id` usando token (200 y `GET` posterior da 404), sin token (401) y con id inexistente (404).
+
 | Caso | Resultado esperado | Resultado obtenido |
 |---|---|---|
 | Borrado de profesor existente con token JWT (`DELETE /api/profesores/:id`) | Código 200 OK (o 204) confirmando la eliminación | Correcto. Código 200 OK y mensaje de confirmación |
@@ -63,11 +65,14 @@ Implementar la funcionalidad de borrado de profesor
 
 ### Tests automáticos (Jest + Supertest)
 
+> **Ejecución:** `npx jest tests/testPlanIteracion05.test.js tests/testPlanOwnership.test.js --runInBand` (desde la raíz) · **Resultado verificado:** suite completa del backend: 85/85 en verde.
+
 - `tests/testPlanIteracion05.test.js`: Suite de pruebas automatizadas que verificará:
   - Eliminación exitosa de un profesor existente autenticado con token JWT (200 / 204).
   - Rechazo de la solicitud sin cabecera de autorización o token inválido (401).
   - Retorno de error 404 al intentar borrar un ID de profesor que no existe.
   - Verificación de que el profesor eliminado ya no es accesible vía `GET /api/profesores/:id` (404).
+- `tests/testPlanOwnership.test.js`: el creador edita/borra su profesor (200) y un usuario ajeno recibe 403 sin modificar nada. Resultado: 6/6 en verde.
 
 
 

@@ -132,6 +132,8 @@ Mejorar la aplicación con dos extras: navegar mediante un router con URLs propi
 
 ### Pruebas manuales (UI / Enrutamiento / Componentes)
 
+> **Pasos para repetir la prueba manual:** sin sesión visita `/reservas` (redirige a `/login`) y una ruta inventada (página 404); con sesión recorre listado, detalle y Mis reservas, y abre el modal de cancelación.
+
 | Caso | Resultado esperado | Resultado obtenido |
 |---|---|---|
 | C1: Navegación por URL directa a vistas principales | Acceder directamente escribiendo la URL (`/`, `/teachers/:id`, `/login`, etc.) carga la vista correspondiente con sus datos sin pantallas en blanco ni recarga completa. | OK: Configurado Vue Router con rutas para listado, detalle, alta, edición, login, reservas y 404, cargando componentes de forma reactiva. |
@@ -147,6 +149,8 @@ Mejorar la aplicación con dos extras: navegar mediante un router con URLs propi
 | C11: Indicadores de carga, listado y paginación con la biblioteca | Los estados de carga (spinners/skeletons), las tarjetas/tablas del listado y el control de paginación hacen uso de los componentes correspondientes de la biblioteca. | OK: Implementados `el-skeleton` para cargas, `el-card` y `el-tag` en listado y detalle, y `el-pagination` para navegación entre páginas. |
 
 ### Tests automáticos (Vitest)
+
+> **Ejecución:** `npm run test -- --run tests/router.test.js tests/library_components_integration.test.js` (desde `frontend/`) · **Resultado verificado:** suite completa del frontend: 86/86 en verde.
 
 - **`frontend/tests/router.test.js`**:
   - Configuración y resolución de rutas (`/`, `/teachers/:id`, `/teachers/new`, `/teachers/:id/edit`, `/reservas`, `/login`, `/:pathMatch(.*)*`).

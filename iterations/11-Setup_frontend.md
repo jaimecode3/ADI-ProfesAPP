@@ -90,6 +90,8 @@ conexion al backend de la práctica 1.
 
 ### Pruebas manuales (API / HTTP / Servicios)
 
+> **Pasos para repetir la prueba manual:** con backend (`npm run dev`) y frontend (`cd frontend`, `npm run dev`, http://localhost:5173) en marcha, recorre listado, búsqueda y detalle; en la consola de red comprueba las llamadas a `/api/profesores` y `/api/auth/login`.
+
 | Caso | Resultado esperado | Resultado obtenido |
 |---|---|---|
 | Inicialización de la aplicación y registro de Pinia | La app monta correctamente sin errores en consola y las devtools reconocen Pinia | Correcto. Vite compila la app y Pinia queda registrada globalmente en `main.js` |
@@ -108,6 +110,8 @@ conexion al backend de la práctica 1.
 | Verificación de datos de prueba en backend | Al menos 12 profesores en BD para comprobar paginación (`limit=5`), Usuario A con datos y Usuario B sin datos | Correcto. Script `seed.js` genera 14 profesores, Usuario A con reservas y Usuario B sin datos |
 
 ### Tests automáticos (Vitest / Jest)
+
+> **Ejecución:** `npm run test -- --run tests/iteracion11.test.js` (desde `frontend/`) · **Resultado verificado:** suite completa del frontend: 86/86 en verde.
 
 - Suite de pruebas unitarias/integración de la capa cliente (`services/` y `stores/`):
   - **Cliente HTTP (`http.js`)**:

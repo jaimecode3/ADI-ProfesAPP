@@ -56,6 +56,8 @@ Crear las reservas en el sistema, siendo un usuario el que puede reservar a un p
 
 ### Pruebas manuales (API / HTTP)
 
+> **Pasos para repetir la prueba manual:** inicia sesión como `usuario.a@example.com` / `123456`; crea con `POST /api/reservas` sobre una franja libre (201), repite la misma franja (400) y lista con `GET /api/reservas` para ver solo las propias.
+
 | Caso | Resultado esperado | Resultado obtenido |
 |---|---|---|
 | Crear reserva con token JWT y slot disponible (`POST /api/reservas`) | Código 201 Created con objeto reserva (`id`, `id_usuario`, `id_profesor`, `id_disponibilidad`, `estado: "pendiente"`) | Correcto. Código 201 Created con objeto reserva completo |
@@ -68,6 +70,8 @@ Crear las reservas en el sistema, siendo un usuario el que puede reservar a un p
 | Listar reservas tras crear una reserva (`GET /api/reservas`) | Código 200 OK con array que contiene la reserva creada | Correcto. Código 200 OK con la reserva creada en el array |
 
 ### Tests automáticos (Jest + Supertest)
+
+> **Ejecución:** `npx jest tests/testPlanIteracion06.test.js --runInBand` (desde la raíz) · **Resultado verificado:** suite completa del backend: 85/85 en verde.
 
 - `tests/testPlanIteracion06.test.js`: Suite de pruebas automatizadas que verificará:
   - Caso 1: Creación exitosa de una reserva con slot disponible y token JWT válido (201).

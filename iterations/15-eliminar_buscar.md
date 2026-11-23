@@ -91,6 +91,8 @@ Permitir borrar un profesor pidiendo confirmación antes, y buscar profesores po
 
 ### Pruebas manuales (UI / HTTP)
 
+> **Pasos para repetir la prueba manual:** busca por nombre/materia/nivel; borra un profesor confirmando en el modal (desaparece del listado) y cancela otro borrado (sigue en la lista).
+
 | Caso | Resultado esperado | Resultado obtenido |
 |---|---|---|
 | C1: Permiso y confirmación de borrado | La opción de borrar solo se ofrece si el usuario tiene permiso (creador/sesión iniciada). Al pulsar borrar, solicita confirmación previa y permite cancelar sin alterar los datos. | OK: Los botones de borrado en `TeacherList.vue` y `TeacherDetail.vue` se condicionan a `sessionStore.isAuthenticated`, ejecutan diálogo de confirmación y abortan sin peticiones si el usuario cancela. |
@@ -104,6 +106,8 @@ Permitir borrar un profesor pidiendo confirmación antes, y buscar profesores po
 | C9: Manejo de errores y sesión caducada en borrado/búsqueda | Si el backend rechaza el token (401) al borrar, se cierra la sesión y se notifica caducidad. Si falla la búsqueda o el borrado por error de red/servidor, se muestra mensaje de error comprensible y no se corrompe el listado. | OK: El interceptor HTTP gestiona 401 cerrando sesión y avisando de sesión caducada; los fallos de red se asignan a `saveError` o `error` sin corromper el estado actual. |
 
 ### Tests automáticos (Vitest)
+
+> **Ejecución:** `npm run test -- --run tests/teacher_delete_search.test.js` (desde `frontend/`) · **Resultado verificado:** suite completa del frontend: 86/86 en verde.
 
 - **`frontend/tests/teacher_delete_search.test.js`**:
   - **Store `teachers.js`**:

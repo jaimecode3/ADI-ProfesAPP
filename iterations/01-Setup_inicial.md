@@ -92,6 +92,8 @@ No se debe escribir ningún archivo HTML/CSS de frontend.
 
 ### Pruebas manuales (API / HTTP)
 
+> **Pasos para repetir la prueba manual:** levanta el backend (`npm run seed` y `npm run dev`, http://localhost:3000); registra un usuario en `POST /api/auth/register`, inicia sesión en `POST /api/auth/login`, pide `GET /api/usuarios` con el token y repite sin token para ver el 401.
+
 | Caso | Resultado esperado | Resultado obtenido |
 |---|---|---|
 | Registro con datos válidos (`POST /api/auth/register`) | Código 201 y objeto de usuario creado (sin `password_hash`) | Código 201, id generado y password_hash excluido |
@@ -106,10 +108,13 @@ No se debe escribir ningún archivo HTML/CSS de frontend.
 
 ### Tests automáticos (Jest + Supertest)
 
+> **Ejecución:** `npx jest tests/auth.test.js tests/user.test.js tests/testPlanIteracion01.test.js --runInBand` (desde la raíz) · **Resultado verificado:** suite completa del backend: 85/85 en verde.
+
 - `tests/auth.test.js`: comprueba registro exitoso, validaciones de email/contraseña y generación de JWT en login.
 - `tests/user.test.js`: comprueba lectura de perfil, actualización autorizada de perfil propio y bloqueos de seguridad (401 sin token, 403 para usuarios distintos).
 
-- `tests/testPlanIntegracion01.test.js`: comprueba que todas las pruebas propuestas arriba se cumplan y se obtengan los resultados esperados.
+- `tests/testPlanIteracion01.test.js`: comprueba que todas las pruebas propuestas arriba se cumplan y se obtengan los resultados esperados.
+- `tests/recorrido_completo.test.js`: recorrido E2E global con el backend real (registro, login, crear profesor, localizarlo en el listado, consultar su detalle, editarlo, eliminarlo y cerrar sesión con 401); datos y pasos en la cabecera del fichero. Resultado: 7/7 en verde.
 
 ## AI_LOG
 

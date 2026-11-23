@@ -37,3 +37,16 @@ Un profesor imparte varias áreas de enseñanza, en diferentes fechas. Un alumno
 - Chat en tiempo real.
 - Notificaciones.
 - Crear, editar y borrar reseñas de profesores.
+
+## Frontend (SPA Vue 3) — implementado en las iteraciones 11–18
+
+> Nota de alcance: el punto "Interfaz gráfica / Frontend (Todo)" del apartado anterior quedó sin efecto; el frontend se implementó en las iteraciones 11 a 18 con Vue 3 + Vite + Pinia + Axios + vue-router + Element Plus (`frontend/`, API en `VITE_API_BASE_URL`, por defecto `http://localhost:3000/api`).
+
+- **11 (setup):** estructura `views/`, `components/`, `stores/`, `services/`; `http.js` inyecta `Authorization: Bearer <token>` y normaliza errores a `{ status, message }` (el 401 cierra sesión y avisa); `authService` (`login`/`logout`); `teacherService` (`list`, `search`, `get`, `create`, `update`, `remove`, `getSlots`); stores `session` (con persistencia en `localStorage`) y `teachers`; usuarios de prueba A (con datos) y B (sin datos).
+- **12 (login/logout):** `LoginForm` con validación en cliente (vacío, formato de email); `NavBar` según sesión; cierre de sesión; restauración tras F5; redirección a la ruta original tras login (`?redirect=`).
+- **13 (listado/detalle):** `TeacherList` con filtros, paginación de 6 por página y estados cargando/vacío/error con reintento; `TeacherDetail` con ficha, nivel educativo y sección pública de franjas horarias.
+- **14 (crear/editar):** `TeacherForm` con errores junto a cada campo y límites (nombre ≤100, máx. 5 materias, nivel ≤30, descripción ≤100, precio ≥0); crear añade al listado, editar actualiza listado y detalle; Cancelar sale sin llamar al backend.
+- **15 (eliminar/buscar):** borrado con modal de confirmación (cancelar no cambia nada), retroceso de página si queda vacía y limpieza del detalle; búsqueda por nombre/materia/nivel.
+- **16 (permisos):** botones de editar/borrar solo para el creador del profesor (`canModify`/`canModifyTeacher`; el backend devuelve 403 si es ajeno); avisos para invitados; los avisos de creado/editado/error se conservan hasta cambiar de página.
+- **17 (router/biblioteca):** rutas `/`, `/teachers/:id`, `/teachers/new`, `/teachers/:id/edit`, `/reservas`, `/login` y 404; guardias `requiresAuth` con vuelta al destino; filtros y página sincronizados en la URL; formularios, diálogos, avisos y paginación con Element Plus.
+- **18 (reservas):** `reservaService` (`list`/`create`/`cancel` sobre `/api/reservas`); store `reservas` que enriquece cada reserva con nombre del profesor y fecha/hora (el backend incrusta `fecha_hora_inicio/fin`); `ReservaForm` con selector de franjas y botón deshabilitado mientras guarda; vista Mis reservas con estados, ID acortado, fecha compacta (`fecha hora-hora`) y modal de cancelación; al cancelar, la franja vuelve al listado.

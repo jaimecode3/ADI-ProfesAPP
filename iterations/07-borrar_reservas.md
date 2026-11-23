@@ -53,6 +53,8 @@ Borrar reservas desde un usuario a modo de cancelacion de estas.
 
 ### Pruebas manuales (API / HTTP)
 
+> **Pasos para repetir la prueba manual:** cancela con `DELETE /api/reservas/:id` una reserva propia (200 y la franja vuelve a `GET /horarios`), una ajena (403), una de slot pasado (400) y sin token (401).
+
 | Caso | Resultado esperado | Resultado obtenido |
 |---|---|---|
 | Borrar reserva propia con token JWT válido (`DELETE /api/reservas/:id`) | Código 200 OK con la reserva eliminada | ✅ 200 OK con la reserva eliminada en el cuerpo |
@@ -64,6 +66,8 @@ Borrar reservas desde un usuario a modo de cancelacion de estas.
 | Borrar reserva cuya `fecha_hora_inicio` ya pasó | Código 400 Bad Request con mensaje descriptivo | ✅ 400 Bad Request |
 
 ### Tests automáticos (Jest + Supertest)
+
+> **Ejecución:** `npx jest tests/testPlanIteracion07.test.js --runInBand` (desde la raíz) · **Resultado verificado:** suite completa del backend: 85/85 en verde.
 
 - `tests/testPlanIteracion07.test.js`: Suite de pruebas automatizadas que verificará:
   - Caso 1: Cancelación exitosa de reserva propia con token válido (200); la reserva eliminada se devuelve en el cuerpo.

@@ -73,6 +73,8 @@ Permitir que un usuario inicie y cierre sesión a la app y que la aplicación mu
 
 ### Pruebas manuales (UI / HTTP)
 
+> **Pasos para repetir la prueba manual:** abre http://localhost:5173/login y prueba credenciales válidas (`usuario.a@example.com` / `123456`), contraseña errónea, formulario vacío y email mal formado; cierra sesión, recarga con F5 y repite con el backend apagado.
+
 | Caso | Resultado esperado | Resultado obtenido |
 |---|---|---|
 | C1: Login con credenciales válidas (Usuario A: `usuario.a@example.com` / `123456`) | Usuario queda autenticado; la barra superior muestra su nombre o email y el botón "Cerrar sesión" | Correcto. Usuario queda autenticado, se sincroniza en store y `localStorage`, y `NavBar` muestra su nombre junto al botón "Cerrar sesión" |
@@ -87,6 +89,8 @@ Permitir que un usuario inicie y cierre sesión a la app y que la aplicación mu
 | C10: Navegación por áreas públicas sin iniciar sesión | La aplicación permite visualizar las secciones públicas sin forzar la autenticación | Correcto. El usuario anónimo accede al área pública de profesores y bienvenida sin bloqueos ni redirecciones forzadas |
 
 ### Tests automáticos (Vitest)
+
+> **Ejecución:** `npm run test -- --run tests/login_logout.test.js` (desde `frontend/`) · **Resultado verificado:** suite completa del frontend: 86/86 en verde.
 
 - **`frontend/tests/login_logout.test.js`**:
   - **Validaciones en cliente**:

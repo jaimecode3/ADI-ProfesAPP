@@ -64,6 +64,8 @@ Crear los profesores en el sistema, aportando sus datos com nombre, información
 
 ### Pruebas manuales (API / HTTP)
 
+> **Pasos para repetir la prueba manual:** envía `POST /api/profesores` válido (201) y sin `nombre` o con precio negativo (400); edita con `PUT /api/profesores/:id` (200) y verifica el cambio con `GET` al detalle.
+
 | Caso | Resultado esperado | Resultado obtenido |
 |---|---|---|
 | Creación de profesor con token JWT (`POST /api/profesores`) | Código 201 Created con los datos del nuevo profesor creado | Correcto. Código 201 Created con profesor retornado y asignado |
@@ -76,6 +78,8 @@ Crear los profesores en el sistema, aportando sus datos com nombre, información
 | Modificación con datos o campos vacíos inválidos (`PUT /api/profesores/:id`) | Código 400 Bad Request | Correcto. Código 400 Bad Request |
 
 ### Tests automáticos (Jest + Supertest)
+
+> **Ejecución:** `npx jest tests/testPlanIteracion04.test.js --runInBand` (desde la raíz) · **Resultado verificado:** suite completa del backend: 85/85 en verde.
 
 - `tests/testPlanIteracion04.test.js`: Suite de pruebas automatizadas que verificará:
   - Creación correcta de profesores autenticado con token JWT (201).

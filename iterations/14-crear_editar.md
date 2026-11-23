@@ -87,6 +87,8 @@ Permitir crear un profesor nuevo y editar uno existente desde un formulario, val
 
 ### Pruebas manuales (UI / HTTP)
 
+> **Pasos para repetir la prueba manual:** con sesión iniciada crea un profesor válido (aparece en el listado) y uno inválido (errores junto a cada campo, sin petición); edítalo, pulsa Cancelar del formulario para ver que nada cambia y guarda para ver el detalle actualizado.
+
 | Caso | Resultado esperado | Resultado obtenido |
 |---|---|---|
 | C1: Visibilidad de opción de crear según sesión | Sin sesión no se ofrece el botón de crear profesor. Al iniciar sesión, aparece el botón "+ Crear Profesor". | OK: `App.vue` evalúa reactivamente `sessionStore.isAuthenticated`, mostrando `btn-open-create-teacher` solo cuando hay sesión iniciada. |
@@ -99,6 +101,8 @@ Permitir crear un profesor nuevo y editar uno existente desde un formulario, val
 | C8: Rechazo de token / sesión caducada al guardar | Si el backend responde 401 (token expirado), se cierra la sesión, se avisa al usuario con mensaje de sesión caducada y se redirige a login. | OK: El interceptor en `http.js` intercepta el 401, limpia la sesión y asigna `sessionExpiredMessage` en `useSessionStore`. |
 
 ### Tests automáticos (Vitest)
+
+> **Ejecución:** `npm run test -- --run tests/teacher_create_edit.test.js` (desde `frontend/`) · **Resultado verificado:** suite completa del frontend: 86/86 en verde.
 
 - **`frontend/tests/teacher_create_edit.test.js`**:
   - **Store `teachers.js`**:

@@ -77,6 +77,8 @@ Ver el listado de profesores con paginación y consultar el detalle de cada uno,
 
 ### Pruebas manuales (UI / HTTP)
 
+> **Pasos para repetir la prueba manual:** abre el listado, cambia de página y entra a un detalle; apaga el backend y pulsa Reintentar; filtra por un nombre inexistente para ver el estado vacío.
+
 | Caso | Resultado esperado | Resultado obtenido |
 |---|---|---|
 | C1: Carga inicial del listado público de profesores sin sesión | Muestra indicador de carga inicial y luego renderiza los profesores (nombre y materias) de forma pública | OK: Implementado en `TeacherList.vue`, se muestra spinner durante `loading` y al resolver renderiza las fichas con nombre y materias accesibles sin autenticación. |
@@ -89,6 +91,8 @@ Ver el listado de profesores con paginación y consultar el detalle de cada uno,
 | C8: Volver al listado desde el detalle manteniendo la página | Al pulsar "Volver", regresa al listado conservando la página en la que se encontraba el usuario | OK: `goBack()` ejecuta `clearSelectedTeacher()`, regresando a la vista del listado manteniendo la página almacenada en Pinia. |
 
 ### Tests automáticos (Vitest)
+
+> **Ejecución:** `npm run test -- --run tests/teachers_list_detail.test.js` (desde `frontend/`) · **Resultado verificado:** suite completa del frontend: 86/86 en verde.
 
 - **`frontend/tests/teachers_list_detail.test.js`**:
   - **Store `teachers.js`**:

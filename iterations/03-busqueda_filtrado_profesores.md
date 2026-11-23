@@ -66,6 +66,8 @@ Permitir la búsqueda de profesores en el sistema ya sea por nombre o por filtra
 
 ### Pruebas manuales (API / HTTP)
 
+> **Pasos para repetir la prueba manual:** pide `GET /api/profesores/search` combinando `nombre`, `nivel_educativo`, `materia`, `fecha_inicio` y `fecha_fin`, incluyendo una búsqueda sin resultados.
+
 | Caso | Resultado esperado | Resultado obtenido |
 |---|---|---|
 | Búsqueda por nombre de profesor (`GET /api/profesores/search?nombre=Juan`) | Código 200 con la lista de profesores cuyo nombre o apellido coincida | Correcto. Código 200 con lista de profesores coincidentes |
@@ -78,7 +80,9 @@ Permitir la búsqueda de profesores en el sistema ya sea por nombre o por filtra
 
 ### Tests automáticos (Jest + Supertest)
 
-- `tests/testPlanIntegracion03.test.js`: Suite de pruebas automatizadas que verificará:
+> **Ejecución:** `npx jest tests/testPlanIteracion03.test.js --runInBand` (desde la raíz) · **Resultado verificado:** suite completa del backend: 85/85 en verde.
+
+- `tests/testPlanIteracion03.test.js`: Suite de pruebas automatizadas que verificará:
   -Coincidencia correcta de búsquedas por nombre/apellido (insensible a mayúsculas/minúsculas).
   -Filtrado preciso por materia y nivel educativo.
   -Filtrado por disponibilidad comprobando las franjas de la colección `disponibilidad`.
@@ -99,7 +103,7 @@ Permitir la búsqueda de profesores en el sistema ya sea por nombre o por filtra
 Se usó IA para:
 - Definir el PLAN y TEST_PLAN de la iteración 03.
 - Generar el código para las funcionalidades de búsqueda y filtrado, modificando el modelTeacher, su controller y las rutas.
-- Generar el archivo de pruebas de integración automatizadas (`tests/testPlanIntegracion03.test.js`).
+- Generar el archivo de pruebas de integración automatizadas (`tests/testPlanIteracion03.test.js`).
 
 ### Prompt importante 1
 vamos a la iteracion 03-busqueda_filtrado_profesores.md del proyecto, lee PROJECT_SPEC.md y ARCHITECTURE.md y sigue la estructura de tras iteraciones para hacer el plan adaptado a la iteracion. gasta los menos tokens posibles y no realizes nada extra
