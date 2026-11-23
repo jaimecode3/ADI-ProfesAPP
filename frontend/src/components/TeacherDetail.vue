@@ -170,6 +170,7 @@ import { useTeachersStore } from '@/stores/teachers';
 import { useSessionStore } from '@/stores/session';
 import { useReservasStore } from '@/stores/reservas';
 import ReservaForm from '@/components/ReservaForm.vue';
+import { formatSlotRange } from '@/utils/formatSlot';
 import { ElMessage } from 'element-plus';
 
 export default {
@@ -204,6 +205,12 @@ export default {
       if (!t.id_usuario) return true;
       const uid = this.sessionStore.user && this.sessionStore.user.id;
       return Boolean(uid) && String(t.id_usuario) === String(uid);
+    }
+  },
+  watch: {
+    // Al cambiar de profesor sin desmontar el componente, recargar detalle y franjas
+    teacherId() {
+      this.loadDetailAndSlots();
     }
   },
   mounted() {
@@ -268,9 +275,7 @@ export default {
       this.loadDetailAndSlots();
     },
     formatSlot(slot) {
-      if (!slot) return '';
-      const fmt = (v) => (v ? new Date(v).toLocaleString() : '');
-      return `${fmt(slot.fecha_hora_inicio)} - ${fmt(slot.fecha_hora_fin)}`;
+      return formatSlotRange(slot);
     },
     formatName(teacher) {
       if (!teacher) return '';

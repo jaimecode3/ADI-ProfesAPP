@@ -78,6 +78,19 @@ describe('Iteración 18 - Reservas con profesor', () => {
       expect(store.saveError).toBe('El slot seleccionado no está disponible');
       expect(store.items).toHaveLength(0);
     });
+
+    it('usa las fechas incrustadas de la reserva sin depender del listado de slots', async () => {
+      const tStore = useTeachersStore();
+      tStore.items = [{ id: 'prof-1', nombre: 'Ana', apellidos: 'López' }];
+      vi.spyOn(reservaService, 'list').mockResolvedValue([
+        { id: 'r9', id_profesor: 'prof-1', id_disponibilidad: 'disp-9', estado: 'pendiente', fecha_hora_inicio: '2026-12-05T15:00:00.000Z', fecha_hora_fin: '2026-12-05T16:00:00.000Z' }
+      ]);
+      vi.spyOn(teacherService, 'getSlots').mockResolvedValue([]);
+      const store = useReservasStore();
+      await store.fetchMyReservas();
+      expect(store.items[0].fecha).toMatch(/\d{1,2}:\d{2}-\d{1,2}:\d{2}/);
+      expect(store.items[0].fecha).not.toContain('disp-9');
+    });
   });
 
   describe('ReservaForm', () => {
@@ -106,11 +119,22 @@ describe('Iteración 18 - Reservas con profesor', () => {
     });
   });
 
+  describe('formato compacto de franjas (fecha hora-hora)', () => {
+    it('muestra la fecha una sola vez y horas sin segundos', async () => {
+      const { formatSlotRange } = await import('../src/utils/formatSlot.js');
+      const out = formatSlotRange({ fecha_hora_inicio: '2026-12-01T10:00:00.000Z', fecha_hora_fin: '2026-12-01T11:00:00.000Z' });
+      expect(out).toMatch(/\d{1,2}:\d{2}-\d{1,2}:\d{2}/);
+      expect(out).not.toMatch(/:\d{2}:\d{2}/);
+      expect((out.match(/2026/g) || []).length).toBe(1);
+      expect(formatSlotRange(null)).toBe('');
+    });
+  });
+
   describe('MyBookingsView', () => {
     it('expone loading/vacío/error+reintentar, botón Cancelar y modal de confirmación', async () => {
       const { readFileSync } = await import('node:fs');
       const src = readFileSync(new URL('../src/views/MyBookingsView.vue', import.meta.url), 'utf8');
-      for (const id of ['bookings-loading', 'bookings-empty', 'bookings-error', 'btn-bookings-retry', 'btn-cancel-booking', 'cancel-confirm-dialog']) {
+      for (const id of ['bookings-loading', 'bookings-empty', 'bookings-error', 'btn-bookings-retry', 'btn-cancel-booking', 'cancel-confirm-dialog', 'shortId']) {
         expect(src).toContain(id);
       }
       const M = (await import('../src/views/MyBookingsView.vue')).default;

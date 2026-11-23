@@ -1,6 +1,18 @@
 const crypto = require('crypto');
 const db = require('../config/db');
 
+// Las franjas reservadas dejan de salir en GET /horarios (solo disponible:true),
+// así que cada reserva lleva incrustadas las fechas de su franja para poder mostrarlas.
+function withSlotDates(reserva, data) {
+  if (!reserva) return reserva;
+  const slot = (data.disponibilidad || []).find(s => String(s.id) === String(reserva.id_disponibilidad));
+  return {
+    ...reserva,
+    fecha_hora_inicio: slot ? slot.fecha_hora_inicio : null,
+    fecha_hora_fin: slot ? slot.fecha_hora_fin : null
+  };
+}
+
 const ReservaModel = {
   create({ id_usuario, id_profesor, id_disponibilidad }) {
     const data = db.readData();
@@ -35,17 +47,21 @@ const ReservaModel = {
     data.disponibilidad[slotIndex].disponible = false;
 
     db.writeData(data);
-    return newReserva;
+    return withSlotDates(newReserva, data);
   },
 
   findByUserId(id_usuario) {
     const data = db.readData();
-    return (data.reservas || []).filter(r => String(r.id_usuario) === String(id_usuario));
+    return (data.reservas || [])
+      .filter(r => String(r.id_usuario) === String(id_usuario))
+      .map(r => withSlotDates(r, data));
   },
 
   findByTeacherId(id_profesor) {
     const data = db.readData();
-    return (data.reservas || []).filter(r => String(r.id_profesor) === String(id_profesor));
+    return (data.reservas || [])
+      .filter(r => String(r.id_profesor) === String(id_profesor))
+      .map(r => withSlotDates(r, data));
   },
 
   deleteById(id_reserva, id_usuario) {
@@ -78,7 +94,7 @@ const ReservaModel = {
     if (slot) slot.disponible = true;
 
     db.writeData(data);
-    return reserva;
+    return withSlotDates(reserva, data);
   }
 };
 

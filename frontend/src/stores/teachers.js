@@ -6,7 +6,7 @@ export const useTeachersStore = defineStore('teachers', {
     items: [],
     total: 0,
     page: 1,
-    limit: 5,
+    limit: 6,
     totalPages: 1,
     loading: false,
     error: null,

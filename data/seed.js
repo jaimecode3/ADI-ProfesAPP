@@ -66,13 +66,21 @@ async function seed() {
       updatedAt: new Date().toISOString()
     });
 
-    disponibilidad.push({
-      id: `disp-${index + 1}`,
-      id_profesor: profId,
-      fecha_hora_inicio: '2026-12-01T10:00:00.000Z',
-      fecha_hora_fin: '2026-12-01T11:00:00.000Z',
-      disponible: true
-    });
+    // Entre 3 y 6 franjas por profesor, con días y horas variados (diciembre 2026)
+    const numSlots = 3 + (index % 4);
+    for (let j = 0; j < numSlots; j++) {
+      const day = 1 + ((index + j * 2) % 15);
+      const hour = 9 + ((index * 2 + j * 3) % 8);
+      const inicio = new Date(Date.UTC(2026, 11, day, hour, 0, 0));
+      const fin = new Date(inicio.getTime() + 60 * 60 * 1000);
+      disponibilidad.push({
+        id: `disp-${index + 1}-${j + 1}`,
+        id_profesor: profId,
+        fecha_hora_inicio: inicio.toISOString(),
+        fecha_hora_fin: fin.toISOString(),
+        disponible: true
+      });
+    }
   });
 
   const reservas = [
@@ -80,7 +88,7 @@ async function seed() {
       id: 'res-a-1',
       id_usuario: 'usr-a-1',
       id_profesor: 'prof-1',
-      id_disponibilidad: 'disp-1',
+      id_disponibilidad: 'disp-1-1',
       estado: 'confirmada',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()

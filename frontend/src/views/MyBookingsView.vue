@@ -30,7 +30,11 @@
       </el-empty>
 
       <el-table v-else :data="reservasStore.items" stripe style="width: 100%" data-testid="bookings-table">
-        <el-table-column prop="id" label="ID" width="220" />
+        <el-table-column label="ID" width="100">
+          <template #default="scope">
+            <span :title="scope.row.id">{{ shortId(scope.row.id) }}</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="profesor_nombre" label="Profesor" />
         <el-table-column prop="fecha" label="Fecha y Hora" />
         <el-table-column prop="estado" label="Estado" width="120" />
@@ -86,6 +90,9 @@ export default {
     this.reload();
   },
   methods: {
+    shortId(id) {
+      return String(id || '').slice(0, 8);
+    },
     async reload() {
       this.actionError = '';
       try {

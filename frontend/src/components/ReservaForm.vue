@@ -36,6 +36,7 @@
 
 <script>
 import { useReservasStore } from '@/stores/reservas';
+import { formatSlotRange } from '@/utils/formatSlot';
 
 export default {
   name: 'ReservaForm',
@@ -58,9 +59,7 @@ export default {
   },
   methods: {
     formatSlotLabel(slot) {
-      if (!slot) return '';
-      const fmt = (v) => (v ? new Date(v).toLocaleString() : '');
-      return `${fmt(slot.fecha_hora_inicio)} - ${fmt(slot.fecha_hora_fin)}`;
+      return formatSlotRange(slot);
     },
     validate() {
       if (!this.selectedSlotId) {

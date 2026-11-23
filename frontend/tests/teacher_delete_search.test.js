@@ -30,7 +30,7 @@ describe('Iteración 15 - Eliminar y Buscar Profesores', () => {
         ],
         total: 1,
         page: 1,
-        limit: 5
+        limit: 6
       };
 
       const searchSpy = vi.spyOn(teacherService, 'search').mockResolvedValue(mockSearchResult);
@@ -46,7 +46,7 @@ describe('Iteración 15 - Eliminar y Buscar Profesores', () => {
         materia: 'Matemáticas',
         nivel_educativo: undefined,
         page: 1,
-        limit: 5
+        limit: 6
       });
       expect(store.items).toEqual(mockSearchResult.profesores);
       expect(store.total).toBe(1);
@@ -62,7 +62,7 @@ describe('Iteración 15 - Eliminar y Buscar Profesores', () => {
         profesores: [{ id: '1', nombre: 'Ana' }, { id: '2', nombre: 'Carlos' }],
         total: 2,
         page: 1,
-        limit: 5
+        limit: 6
       };
 
       const listSpy = vi.spyOn(teacherService, 'list').mockResolvedValue(mockListResult);
@@ -72,7 +72,7 @@ describe('Iteración 15 - Eliminar y Buscar Profesores', () => {
       expect(store.filters).toEqual({ nombre: '', materia: '', nivel_educativo: '' });
       expect(store.hasActiveFilters()).toBe(false);
       expect(store.page).toBe(1);
-      expect(listSpy).toHaveBeenCalledWith({ page: 1, limit: 5 });
+      expect(listSpy).toHaveBeenCalledWith({ page: 1, limit: 6 });
       expect(store.items).toEqual(mockListResult.profesores);
     });
 
@@ -110,7 +110,7 @@ describe('Iteración 15 - Eliminar y Buscar Profesores', () => {
         profesores: [{ id: '2', nombre: 'Profesor 2' }],
         total: 1,
         page: 1,
-        limit: 5
+        limit: 6
       });
 
       await store.deleteTeacher('1');
@@ -131,13 +131,13 @@ describe('Iteración 15 - Eliminar y Buscar Profesores', () => {
         profesores: [{ id: '1', nombre: 'P1' }, { id: '2', nombre: 'P2' }],
         total: 5,
         page: 1,
-        limit: 5
+        limit: 6
       });
 
       await store.deleteTeacher('10');
 
       expect(store.page).toBe(1); // Retrocedió automáticamente
-      expect(listSpy).toHaveBeenCalledWith({ page: 1, limit: 5 });
+      expect(listSpy).toHaveBeenCalledWith({ page: 1, limit: 6 });
     });
 
     it('deleteTeacher maneja errores del backend sin corromper el store', async () => {

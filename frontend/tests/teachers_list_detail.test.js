@@ -15,7 +15,7 @@ describe('Iteración 13 - Listado y Detalle de Profesores', () => {
       expect(store.items).toEqual([]);
       expect(store.total).toBe(0);
       expect(store.page).toBe(1);
-      expect(store.limit).toBe(5);
+      expect(store.limit).toBe(6);
       expect(store.totalPages).toBe(1);
       expect(store.loading).toBe(false);
       expect(store.error).toBeNull();
@@ -34,7 +34,7 @@ describe('Iteración 13 - Listado y Detalle de Profesores', () => {
         ],
         total: 12,
         page: 2,
-        limit: 5
+        limit: 6
       };
 
       vi.spyOn(teacherService, 'list').mockResolvedValue(mockData);
@@ -49,7 +49,7 @@ describe('Iteración 13 - Listado y Detalle de Profesores', () => {
       expect(store.items).toEqual(mockData.profesores);
       expect(store.total).toBe(12);
       expect(store.page).toBe(2);
-      expect(store.totalPages).toBe(3); // ceil(12 / 5) = 3
+      expect(store.totalPages).toBe(2); // ceil(12 / 6) = 2
     });
 
     it('fetchTeachers gestiona array directo de profesores', async () => {

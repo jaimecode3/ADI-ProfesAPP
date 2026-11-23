@@ -47,7 +47,7 @@
       </div>
 
       <div class="form-group" :class="{ 'has-error': errors.tematica_imparte }">
-        <label for="tematica_imparte">Materias / Temática que imparte <span class="required">*</span></label>
+        <label for="tematica_imparte">Materias / Temática que imparte (máx. 5, separadas por coma) <span class="required">*</span></label>
         <el-input
           id="tematica_imparte"
           v-model="formData.tematica_imparte"
@@ -61,7 +61,7 @@
       </div>
 
       <div class="form-group" :class="{ 'has-error': errors.nivel_educativo_imparte }">
-        <label for="nivel_educativo_imparte">Nivel educativo que imparte <span class="required">*</span></label>
+        <label for="nivel_educativo_imparte">Nivel educativo que imparte (máx. 30 caracteres) <span class="required">*</span></label>
         <el-input
           id="nivel_educativo_imparte"
           v-model="formData.nivel_educativo_imparte"
@@ -92,7 +92,7 @@
       </div>
 
       <div class="form-group">
-        <label for="biografia">Descripción / Biografía</label>
+        <label for="biografia">Descripción / Biografía (máx. 100 caracteres)</label>
         <el-input
           id="biografia"
           v-model="formData.biografia"
@@ -101,6 +101,9 @@
           placeholder="Breve reseña sobre experiencia y metodología"
           data-testid="input-biografia"
         />
+        <span v-if="errors.biografia" class="error-msg" data-testid="error-biografia">
+          {{ errors.biografia }}
+        </span>
       </div>
 
       <div class="form-actions">
@@ -158,6 +161,7 @@ export default {
         nombre: null,
         tematica_imparte: null,
         nivel_educativo_imparte: null,
+        biografia: null,
         precio_hora: null
       }
     };
@@ -196,6 +200,7 @@ export default {
         nombre: null,
         tematica_imparte: null,
         nivel_educativo_imparte: null,
+        biografia: null,
         precio_hora: null
       };
       let isValid = true;
@@ -213,11 +218,23 @@ export default {
       if (!trimmedTematica) {
         this.errors.tematica_imparte = 'El área o temática de enseñanza es obligatoria';
         isValid = false;
+      } else if (String(this.formData.tematica_imparte || '').split(',').map((s) => s.trim()).filter(Boolean).length > 5) {
+        this.errors.tematica_imparte = 'Se permite un máximo de 5 materias impartidas';
+        isValid = false;
       }
 
       const trimmedNivel = (this.formData.nivel_educativo_imparte || '').trim();
       if (!trimmedNivel) {
         this.errors.nivel_educativo_imparte = 'El nivel educativo es obligatorio';
+        isValid = false;
+      } else if (trimmedNivel.length > 30) {
+        this.errors.nivel_educativo_imparte = 'El nivel educativo no puede superar los 30 caracteres';
+        isValid = false;
+      }
+
+      const trimmedBio = (this.formData.biografia || '').trim();
+      if (trimmedBio.length > 100) {
+        this.errors.biografia = 'La descripción no puede superar los 100 caracteres';
         isValid = false;
       }
 

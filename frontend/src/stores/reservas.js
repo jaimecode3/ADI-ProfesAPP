@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import reservaService from '@/services/reservaService';
 import teacherService from '@/services/teacherService';
+import { formatSlotRange } from '@/utils/formatSlot';
 import { useTeachersStore } from '@/stores/teachers';
 
 function normalizeList(res) {
@@ -32,10 +33,7 @@ function teacherName(teachersStore, id_profesor) {
 
 function slotLabel(slot) {
   if (!slot) return null;
-  const ini = slot.fecha_hora_inicio ? new Date(slot.fecha_hora_inicio).toLocaleString() : '';
-  const fin = slot.fecha_hora_fin ? new Date(slot.fecha_hora_fin).toLocaleString() : '';
-  if (ini && fin) return `${ini} - ${fin}`;
-  return ini || fin || null;
+  return formatSlotRange(slot) || null;
 }
 
 export const useReservasStore = defineStore('reservas', {
@@ -82,7 +80,7 @@ export const useReservasStore = defineStore('reservas', {
           return {
             ...r,
             profesor_nombre: teacherName(teachersStore, r.id_profesor),
-            fecha: slotLabel(slot) || String(r.id_disponibilidad)
+            fecha: (r.fecha_hora_inicio && formatSlotRange(r)) || slotLabel(slot) || String(r.id_disponibilidad)
           };
         });
         return this.items;
@@ -113,7 +111,7 @@ export const useReservasStore = defineStore('reservas', {
         const enriched = {
           ...created,
           profesor_nombre: teacherName(teachersStore, created.id_profesor || id_profesor),
-          fecha: slotLabel(slot) || slotLabel({ fecha_hora_inicio: created.fecha_hora_inicio }) || String(created.id_disponibilidad || id_disponibilidad)
+          fecha: (created.fecha_hora_inicio && formatSlotRange(created)) || slotLabel(slot) || slotLabel({ fecha_hora_inicio: created.fecha_hora_inicio }) || String(created.id_disponibilidad || id_disponibilidad)
         };
         this.items = [enriched, ...this.items];
         teachersStore.removeSlot(id_disponibilidad);

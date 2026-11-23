@@ -57,8 +57,13 @@ function validateProfileUpdate(req, res, next) {
   next();
 }
 
+function countMaterias(tematica) {
+  if (typeof tematica !== 'string') return 0;
+  return tematica.split(',').map((s) => s.trim()).filter(Boolean).length;
+}
+
 function validateTeacherCreate(req, res, next) {
-  const { nombre, tematica_imparte, areas_ensenanza, precio_hora, horarios } = req.body || {};
+  const { nombre, tematica_imparte, areas_ensenanza, nivel_educativo_imparte, biografia, precio_hora, horarios } = req.body || {};
 
   if (!nombre || typeof nombre !== 'string' || nombre.trim().length === 0) {
     return res.status(400).json({
@@ -71,6 +76,30 @@ function validateTeacherCreate(req, res, next) {
   if (!hasTematica && !hasAreas) {
     return res.status(400).json({
       error: 'El área o temática de enseñanza es obligatoria'
+    });
+  }
+
+  if (hasTematica && countMaterias(tematica_imparte) > 5) {
+    return res.status(400).json({
+      error: 'Se permite un máximo de 5 materias impartidas'
+    });
+  }
+
+  if (hasAreas && areas_ensenanza.length > 5) {
+    return res.status(400).json({
+      error: 'Se permite un máximo de 5 materias impartidas'
+    });
+  }
+
+  if (nivel_educativo_imparte !== undefined && String(nivel_educativo_imparte).trim().length > 30) {
+    return res.status(400).json({
+      error: 'El nivel educativo no puede superar los 30 caracteres'
+    });
+  }
+
+  if (biografia !== undefined && String(biografia).trim().length > 100) {
+    return res.status(400).json({
+      error: 'La descripción no puede superar los 100 caracteres'
     });
   }
 
@@ -107,7 +136,7 @@ function validateTeacherCreate(req, res, next) {
 }
 
 function validateTeacherUpdate(req, res, next) {
-  const { nombre, tematica_imparte, areas_ensenanza, precio_hora, horarios } = req.body || {};
+  const { nombre, tematica_imparte, areas_ensenanza, nivel_educativo_imparte, biografia, precio_hora, horarios } = req.body || {};
 
   if (nombre !== undefined && (typeof nombre !== 'string' || nombre.trim().length === 0)) {
     return res.status(400).json({
@@ -124,6 +153,30 @@ function validateTeacherUpdate(req, res, next) {
   if (areas_ensenanza !== undefined && (!Array.isArray(areas_ensenanza) || areas_ensenanza.length === 0)) {
     return res.status(400).json({
       error: 'Las áreas de enseñanza no pueden estar vacías'
+    });
+  }
+
+  if (typeof tematica_imparte === 'string' && tematica_imparte.trim().length > 0 && countMaterias(tematica_imparte) > 5) {
+    return res.status(400).json({
+      error: 'Se permite un máximo de 5 materias impartidas'
+    });
+  }
+
+  if (Array.isArray(areas_ensenanza) && areas_ensenanza.length > 5) {
+    return res.status(400).json({
+      error: 'Se permite un máximo de 5 materias impartidas'
+    });
+  }
+
+  if (nivel_educativo_imparte !== undefined && String(nivel_educativo_imparte).trim().length > 30) {
+    return res.status(400).json({
+      error: 'El nivel educativo no puede superar los 30 caracteres'
+    });
+  }
+
+  if (biografia !== undefined && String(biografia).trim().length > 100) {
+    return res.status(400).json({
+      error: 'La descripción no puede superar los 100 caracteres'
     });
   }
 
