@@ -6,7 +6,7 @@
       </el-button>
       <div class="detail-actions-right">
         <el-button
-          v-if="sessionStore.isAuthenticated && teachersStore.selectedTeacher"
+          v-if="canModify"
           type="danger"
           class="btn btn-delete"
           @click="openDeleteDialog"
@@ -16,7 +16,7 @@
           🗑️ Borrar
         </el-button>
         <el-button
-          v-if="sessionStore.isAuthenticated && teachersStore.selectedTeacher"
+          v-if="canModify"
           type="primary"
           class="btn btn-edit"
           @click="handleEdit"
@@ -197,6 +197,13 @@ export default {
   computed: {
     teacherToDeleteName() {
       return this.formatName(this.teachersStore.selectedTeacher);
+    },
+    canModify() {
+      const t = this.teachersStore.selectedTeacher;
+      if (!t || !this.sessionStore.isAuthenticated) return false;
+      if (!t.id_usuario) return true;
+      const uid = this.sessionStore.user && this.sessionStore.user.id;
+      return Boolean(uid) && String(t.id_usuario) === String(uid);
     }
   },
   mounted() {
@@ -232,7 +239,9 @@ export default {
       this.$emit('back');
     },
     handleEdit() {
-      this.$emit('edit', this.teachersStore.selectedTeacher);
+      const t = this.teachersStore.selectedTeacher;
+      if (!t) return;
+      this.$emit('edit', t.id || t._id);
     },
     openDeleteDialog() {
       this.deleteDialogVisible = true;
@@ -250,9 +259,6 @@ export default {
       try {
         const id = this.teachersStore.selectedTeacher.id || this.teachersStore.selectedTeacher._id;
         await this.teachersStore.deleteTeacher(id);
-        if (typeof document !== 'undefined') {
-          ElMessage.success('Profesor eliminado con éxito');
-        }
         this.$emit('delete-success');
       } catch (err) {
         // El error se gestiona en teachersStore.saveError

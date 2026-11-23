@@ -54,6 +54,7 @@ async function seed() {
     const profId = `prof-${index + 1}`;
     profesores.push({
       id: profId,
+      id_usuario: 'usr-a-1',
       nombre: `Profesor${index + 1}`,
       apellido: `Apellido${index + 1}`,
       biografia: `Docente especializado en ${item.mat.join(', ')} con amplia experiencia.`,

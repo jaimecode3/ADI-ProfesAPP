@@ -151,7 +151,7 @@
 
           <div class="card-footer" style="margin-top: 16px; display: flex; justify-content: flex-end; gap: 8px">
             <el-button
-              v-if="sessionStore.isAuthenticated"
+              v-if="canModifyTeacher(teacher)"
               type="danger"
               size="small"
               class="btn btn-delete"
@@ -312,6 +312,12 @@ export default {
       this.$emit('select-teacher', id);
       this.$emit('navigate-detail', id);
       this.teachersStore.fetchTeacherById(id);
+    },
+    canModifyTeacher(teacher) {
+      if (!teacher || !this.sessionStore.isAuthenticated) return false;
+      if (!teacher.id_usuario) return true;
+      const uid = this.sessionStore.user && this.sessionStore.user.id;
+      return Boolean(uid) && String(teacher.id_usuario) === String(uid);
     },
     openDeleteModal(teacher) {
       this.teacherToDelete = teacher;

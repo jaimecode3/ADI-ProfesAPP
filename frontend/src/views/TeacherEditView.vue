@@ -65,8 +65,9 @@ export default {
       this.loading = true;
       this.permissionError = '';
       try {
-        const fetched = await teacherService.getTeacherById(this.id);
-        if (!fetched) {
+        const res = await teacherService.get(this.id);
+        const fetched = res.profesor || res;
+        if (!fetched || !(fetched.id || fetched._id)) {
           this.$router.replace('/404');
           return;
         }

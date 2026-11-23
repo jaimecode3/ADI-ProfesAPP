@@ -166,8 +166,6 @@ export const useTeachersStore = defineStore('teachers', {
 
     async createTeacher(teacherData) {
       this.saving = true;
-      this.saveError = null;
-      this.feedbackMessage = null;
 
       try {
         const response = await teacherService.create(teacherData);
@@ -189,8 +187,6 @@ export const useTeachersStore = defineStore('teachers', {
 
     async updateTeacher(id, teacherData) {
       this.saving = true;
-      this.saveError = null;
-      this.feedbackMessage = null;
 
       try {
         const response = await teacherService.update(id, teacherData);
@@ -219,8 +215,6 @@ export const useTeachersStore = defineStore('teachers', {
 
     async deleteTeacher(id) {
       this.saving = true;
-      this.saveError = null;
-      this.feedbackMessage = null;
 
       try {
         await teacherService.remove(id);

@@ -7,6 +7,9 @@ function formatTeacherSummary(teacher) {
     id: teacher.id,
     nombre: teacher.nombre,
     apellido: teacher.apellido || '',
+    id_usuario: teacher.id_usuario || null,
+    nivel_educativo: teacher.nivel_educativo_imparte || '',
+    nivel_educativo_imparte: teacher.nivel_educativo_imparte || '',
     areas_ensenanza: teacher.areas_ensenanza || teacher.tematica_imparte || []
   };
 }
@@ -17,6 +20,7 @@ function formatTeacherDetail(teacher) {
     id: teacher.id,
     nombre: teacher.nombre,
     apellido: teacher.apellido || '',
+    id_usuario: teacher.id_usuario || null,
     biografia: teacher.biografia || '',
     nivel_educativo_imparte: teacher.nivel_educativo_imparte || '',
     tematica_imparte: teacher.tematica_imparte || '',
@@ -142,7 +146,7 @@ const TeacherModel = {
       }));
   },
 
-  create({ nombre, apellido = '', biografia = '', nivel_educativo_imparte = '', tematica_imparte = '', areas_ensenanza, precio_hora = 0 }) {
+  create({ nombre, apellido = '', biografia = '', nivel_educativo_imparte = '', tematica_imparte = '', areas_ensenanza, precio_hora = 0, id_usuario = null }) {
     const data = db.readData();
     if (!data.profesores) {
       data.profesores = [];
@@ -152,6 +156,7 @@ const TeacherModel = {
 
     const newTeacher = {
       id: crypto.randomUUID(),
+      id_usuario: id_usuario || null,
       nombre: typeof nombre === 'string' ? nombre.trim() : nombre,
       apellido: typeof apellido === 'string' ? apellido.trim() : apellido,
       biografia: typeof biografia === 'string' ? biografia.trim() : biografia,

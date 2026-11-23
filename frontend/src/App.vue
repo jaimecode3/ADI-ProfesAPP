@@ -53,6 +53,12 @@ export default {
       sessionStore,
       teachersStore
     };
+  },
+  watch: {
+    // Los avisos de creado/editado/error se mantienen hasta cambiar de página
+    $route() {
+      this.teachersStore.clearFeedback();
+    }
   }
 };
 </script>

@@ -97,7 +97,8 @@ const TeacherController = {
         nivel_educativo_imparte,
         tematica_imparte,
         areas_ensenanza,
-        precio_hora
+        precio_hora,
+        id_usuario: req.user.id
       });
 
       if (Array.isArray(horarios)) {
@@ -133,6 +134,12 @@ const TeacherController = {
         });
       }
 
+      if (existingTeacher.id_usuario && String(existingTeacher.id_usuario) !== String(req.user.id)) {
+        return res.status(403).json({
+          error: 'No tienes permiso para editar este profesor porque pertenece a otro usuario'
+        });
+      }
+
       const updated = TeacherModel.update(id, req.body);
 
       if (Array.isArray(req.body.horarios)) {
@@ -165,6 +172,12 @@ const TeacherController = {
       if (!existingTeacher) {
         return res.status(404).json({
           error: 'Profesor no encontrado'
+        });
+      }
+
+      if (existingTeacher.id_usuario && String(existingTeacher.id_usuario) !== String(req.user.id)) {
+        return res.status(403).json({
+          error: 'No tienes permiso para eliminar este profesor porque pertenece a otro usuario'
         });
       }
 

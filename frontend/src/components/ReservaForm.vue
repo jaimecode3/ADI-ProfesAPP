@@ -20,7 +20,6 @@
       <span v-if="fieldError" class="field-error" data-testid="reserva-field-error">{{ fieldError }}</span>
       <span v-if="reservasStore.saveError" class="save-error" data-testid="reserva-save-error">{{ reservasStore.saveError }}</span>
       <div class="form-actions">
-        <el-button @click="$emit('cancel')">Volver</el-button>
         <el-button
           type="primary"
           :loading="reservasStore.saving"
@@ -44,7 +43,7 @@ export default {
     teacherId: { type: [String, Number], required: true },
     slots: { type: Array, default: () => [] }
   },
-  emits: ['reserva-success', 'reserva-error', 'cancel'],
+  emits: ['reserva-success', 'reserva-error'],
   setup() {
     const reservasStore = useReservasStore();
     return { reservasStore };

@@ -130,7 +130,6 @@
 
 <script>
 import { useTeachersStore } from '@/stores/teachers';
-import { ElMessage } from 'element-plus';
 
 export default {
   name: 'TeacherForm',
@@ -169,7 +168,6 @@ export default {
     }
   },
   mounted() {
-    this.teachersStore.clearFeedback();
     this.initForm();
   },
   methods: {
@@ -257,11 +255,9 @@ export default {
         if (this.isEditMode) {
           const id = this.teacher.id || this.teacher._id;
           const result = await this.teachersStore.updateTeacher(id, payload);
-          ElMessage.success('Profesor actualizado con éxito');
           this.$emit('save-success', result);
         } else {
           const result = await this.teachersStore.createTeacher(payload);
-          ElMessage.success('Profesor creado con éxito');
           this.$emit('save-success', result);
         }
       } catch (err) {
@@ -270,7 +266,6 @@ export default {
     },
 
     handleCancel() {
-      this.teachersStore.clearFeedback();
       this.$emit('cancel');
     }
   }
