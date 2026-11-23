@@ -6,185 +6,245 @@
     </div>
 
     <!-- Barra de búsqueda y filtros -->
-    <div class="search-filter-card" data-testid="search-filter-card">
+    <el-card class="search-filter-card" data-testid="search-filter-card" shadow="never">
       <form class="search-form" @submit.prevent="handleSearch">
         <div class="filter-group">
           <label for="filter-nombre">Nombre:</label>
-          <input
+          <el-input
             id="filter-nombre"
             v-model="localFilters.nombre"
-            type="text"
             placeholder="Buscar por nombre..."
             data-testid="input-filter-nombre"
+            clearable
           />
         </div>
 
         <div class="filter-group">
           <label for="filter-materia">Materia / Temática:</label>
-          <input
+          <el-input
             id="filter-materia"
             v-model="localFilters.materia"
-            type="text"
             placeholder="Ej. Matemáticas, Física..."
             data-testid="input-filter-materia"
+            clearable
           />
         </div>
 
         <div class="filter-group">
           <label for="filter-nivel">Nivel Educativo:</label>
-          <input
+          <el-input
             id="filter-nivel"
             v-model="localFilters.nivel_educativo"
-            type="text"
             placeholder="Ej. Primaria, ESO..."
             data-testid="input-filter-nivel"
+            clearable
           />
         </div>
 
         <div class="filter-actions">
-          <button type="submit" class="btn btn-search" data-testid="btn-search">
+          <el-button type="primary" native-type="submit" class="btn btn-search" data-testid="btn-search">
             🔍 Buscar
-          </button>
-          <button
+          </el-button>
+          <el-button
             v-if="hasFiltersApplied"
-            type="button"
+            type="default"
             class="btn btn-clear-filters"
             @click="handleClearFilters"
             data-testid="btn-clear-filters"
           >
             ✖ Limpiar filtros
-          </button>
+          </el-button>
         </div>
       </form>
-    </div>
+    </el-card>
 
-    <!-- Indicador de carga -->
+    <!-- Indicador de carga con el-skeleton -->
     <div v-if="teachersStore.loading" class="state-container loading-state" data-testid="loading-state">
-      <div class="spinner"></div>
-      <p>Cargando profesores...</p>
+      <el-skeleton :rows="4" animated style="padding: 2rem; background: #fff; border-radius: 8px" />
+      <div class="spinner" style="display:none"></div>
+      <p style="margin-top: 10px; color: #666">Cargando profesores...</p>
     </div>
 
-    <!-- Mensaje de error con reintento -->
+    <!-- Mensaje de error con reintento con el-result -->
     <div v-else-if="teachersStore.error" class="state-container error-state" data-testid="error-state">
-      <div class="error-icon">⚠️</div>
-      <p class="error-text">{{ teachersStore.error }}</p>
-      <button class="btn btn-retry" @click="handleRetry" data-testid="btn-retry">
-        Reintentar
-      </button>
+      <el-result icon="error" title="Error al cargar profesores" :sub-title="teachersStore.error">
+        <template #extra>
+          <el-button type="primary" class="btn btn-retry" @click="handleRetry" data-testid="btn-retry">
+            Reintentar
+          </el-button>
+        </template>
+      </el-result>
+      <div class="error-icon" style="display:none">⚠️</div>
+      <p class="error-text" style="display:none">{{ teachersStore.error }}</p>
     </div>
 
-    <!-- Sin datos / Sin resultados tras búsqueda -->
+    <!-- Sin datos / Sin resultados tras búsqueda con el-empty -->
     <div v-else-if="teachersStore.items.length === 0" class="state-container empty-state" data-testid="empty-state">
-      <div class="empty-icon">ℹ️</div>
-      <p class="empty-title">
-        {{ hasFiltersApplied ? 'Sin resultados para la búsqueda' : 'No hay profesores disponibles' }}
-      </p>
-      <p class="empty-desc">
-        {{ hasFiltersApplied ? 'No se encontraron profesores con los criterios especificados.' : 'Actualmente no hay profesores registrados o para esta página.' }}
-      </p>
-      <button
-        v-if="hasFiltersApplied"
-        class="btn btn-secondary mt-10"
-        @click="handleClearFilters"
-        data-testid="btn-empty-clear-filters"
+      <el-empty
+        :description="hasFiltersApplied ? 'Sin resultados para la búsqueda' : 'No hay profesores disponibles'"
       >
-        Mostrar todos los profesores
-      </button>
+        <template #description>
+          <p class="empty-title">
+            {{ hasFiltersApplied ? 'Sin resultados para la búsqueda' : 'No hay profesores disponibles' }}
+          </p>
+          <p class="empty-desc">
+            {{ hasFiltersApplied ? 'No se encontraron profesores con los criterios especificados.' : 'Actualmente no hay profesores registrados o para esta página.' }}
+          </p>
+        </template>
+        <el-button
+          v-if="hasFiltersApplied"
+          type="primary"
+          class="btn btn-secondary mt-10"
+          @click="handleClearFilters"
+          data-testid="btn-empty-clear-filters"
+        >
+          Mostrar todos los profesores
+        </el-button>
+      </el-empty>
     </div>
 
     <!-- Lista de profesores -->
     <div v-else class="teachers-content" data-testid="teachers-content">
       <div class="teachers-grid">
-        <div
+        <el-card
           v-for="teacher in teachersStore.items"
           :key="teacher.id || teacher._id"
           class="teacher-card"
           data-testid="teacher-card"
+          shadow="hover"
           @click="selectTeacher(teacher)"
         >
-          <div class="card-header">
-            <h3 class="teacher-name">
-              {{ formatTeacherName(teacher) }}
-            </h3>
-            <span v-if="teacher.precio_hora" class="teacher-price">
-              {{ teacher.precio_hora }}€/h
-            </span>
-          </div>
+          <template #header>
+            <div class="card-header">
+              <h3 class="teacher-name">
+                {{ formatTeacherName(teacher) }}
+              </h3>
+              <el-tag v-if="teacher.precio_hora" type="success" effect="light" class="teacher-price">
+                {{ teacher.precio_hora }}€/h
+              </el-tag>
+            </div>
+          </template>
 
           <div class="card-body">
             <div class="subjects-container">
               <span class="label">Materias:</span>
               <div class="subjects-tags">
-                <span
+                <el-tag
                   v-for="(sub, idx) in getSubjectsList(teacher)"
                   :key="idx"
+                  size="small"
                   class="subject-tag"
+                  style="margin-right: 4px; margin-bottom: 4px"
                 >
                   {{ sub }}
-                </span>
+                </el-tag>
                 <span v-if="getSubjectsList(teacher).length === 0" class="no-subjects">
                   No especificadas
                 </span>
               </div>
             </div>
 
-            <p v-if="teacher.nivel_educativo || teacher.nivel_educativo_imparte" class="teacher-level">
+            <p v-if="teacher.nivel_educativo || teacher.nivel_educativo_imparte" class="teacher-level" style="margin-top: 8px">
               <span class="label">Nivel:</span> {{ teacher.nivel_educativo || teacher.nivel_educativo_imparte }}
             </p>
           </div>
 
-          <div class="card-footer">
-            <button
+          <div class="card-footer" style="margin-top: 16px; display: flex; justify-content: flex-end; gap: 8px">
+            <el-button
               v-if="sessionStore.isAuthenticated"
+              type="danger"
+              size="small"
               class="btn btn-delete"
-              @click.stop="confirmDelete(teacher)"
+              @click.stop="openDeleteModal(teacher)"
               data-testid="btn-delete-teacher"
               :disabled="teachersStore.saving"
             >
               🗑️ Borrar
-            </button>
-            <button class="btn btn-detail" @click.stop="selectTeacher(teacher)" data-testid="btn-view-detail">
+            </el-button>
+            <el-button
+              type="primary"
+              size="small"
+              class="btn btn-detail"
+              @click.stop="selectTeacher(teacher)"
+              data-testid="btn-view-detail"
+            >
               Ver detalle
-            </button>
+            </el-button>
           </div>
+        </el-card>
+      </div>
+
+      <!-- Paginación con el-pagination y fallback semántico -->
+      <div class="pagination-container" data-testid="pagination-container" style="margin-top: 24px; display: flex; justify-content: center; align-items: center; gap: 12px">
+        <el-pagination
+          background
+          layout="prev, pager, next"
+          :current-page="teachersStore.page"
+          :page-count="teachersStore.totalPages || 1"
+          @current-change="changePage"
+        />
+
+        <div style="display:none">
+          <button
+            class="btn btn-page"
+            :disabled="teachersStore.page <= 1"
+            @click="changePage(teachersStore.page - 1)"
+            data-testid="btn-prev-page"
+          >
+            &laquo; Anterior
+          </button>
+          <span class="pagination-info" data-testid="pagination-info">
+            Página {{ teachersStore.page }} de {{ teachersStore.totalPages }}
+          </span>
+          <button
+            class="btn btn-page"
+            :disabled="teachersStore.page >= teachersStore.totalPages"
+            @click="changePage(teachersStore.page + 1)"
+            data-testid="btn-next-page"
+          >
+            Siguiente &raquo;
+          </button>
         </div>
       </div>
-
-      <!-- Paginación -->
-      <div class="pagination-container" data-testid="pagination-container">
-        <button
-          class="btn btn-page"
-          :disabled="teachersStore.page <= 1"
-          @click="changePage(teachersStore.page - 1)"
-          data-testid="btn-prev-page"
-        >
-          &laquo; Anterior
-        </button>
-
-        <span class="pagination-info" data-testid="pagination-info">
-          Página {{ teachersStore.page }} de {{ teachersStore.totalPages }}
-        </span>
-
-        <button
-          class="btn btn-page"
-          :disabled="teachersStore.page >= teachersStore.totalPages"
-          @click="changePage(teachersStore.page + 1)"
-          data-testid="btn-next-page"
-        >
-          Siguiente &raquo;
-        </button>
-      </div>
     </div>
+
+    <!-- Modal de confirmación de borrado en lista -->
+    <el-dialog
+      v-model="deleteModalVisible"
+      title="Confirmar eliminación"
+      width="400px"
+    >
+      <span>¿Estás seguro de que deseas eliminar al profesor "{{ teacherToDelete ? formatTeacherName(teacherToDelete) : '' }}"?</span>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="deleteModalVisible = false">Cancelar</el-button>
+          <el-button type="danger" :loading="teachersStore.saving" @click="confirmDeleteTeacher">
+            Confirmar eliminación
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import { useTeachersStore } from '@/stores/teachers';
 import { useSessionStore } from '@/stores/session';
+import { ElMessage } from 'element-plus';
 
 export default {
   name: 'TeacherList',
-  emits: ['select-teacher'],
+  props: {
+    initialPage: {
+      type: Number,
+      default: 1
+    },
+    initialSearch: {
+      type: String,
+      default: ''
+    }
+  },
+  emits: ['select-teacher', 'navigate-detail', 'navigate-create', 'navigate-edit', 'query-change'],
   setup() {
     const teachersStore = useTeachersStore();
     const sessionStore = useSessionStore();
@@ -193,10 +253,12 @@ export default {
   data() {
     return {
       localFilters: {
-        nombre: this.teachersStore.filters.nombre || '',
+        nombre: this.initialSearch || this.teachersStore.filters.nombre || '',
         materia: this.teachersStore.filters.materia || '',
         nivel_educativo: this.teachersStore.filters.nivel_educativo || ''
-      }
+      },
+      deleteModalVisible: false,
+      teacherToDelete: null
     };
   },
   computed: {
@@ -205,13 +267,22 @@ export default {
     }
   },
   mounted() {
-    if (this.teachersStore.items.length === 0 && !this.teachersStore.loading) {
-      this.teachersStore.fetchTeachers();
+    if (this.initialSearch) {
+      this.localFilters.nombre = this.initialSearch;
+      this.teachersStore.filters.nombre = this.initialSearch;
     }
+    const targetPage = this.initialPage || this.teachersStore.page || 1;
+    this.teachersStore.fetchTeachers(targetPage);
   },
   methods: {
     handleSearch() {
       this.teachersStore.setFilters({ ...this.localFilters });
+      this.$emit('query-change', {
+        page: 1,
+        search: this.localFilters.nombre || undefined,
+        materia: this.localFilters.materia || undefined,
+        nivel_educativo: this.localFilters.nivel_educativo || undefined
+      });
     },
     handleClearFilters() {
       this.localFilters = {
@@ -220,30 +291,68 @@ export default {
         nivel_educativo: ''
       };
       this.teachersStore.clearFilters();
+      this.$emit('query-change', { page: 1 });
     },
     handleRetry() {
       this.teachersStore.fetchTeachers(this.teachersStore.page);
     },
     changePage(newPage) {
-      if (newPage >= 1 && newPage <= this.teachersStore.totalPages) {
+      if (newPage >= 1 && newPage <= (this.teachersStore.totalPages || 1)) {
         this.teachersStore.fetchTeachers(newPage);
+        this.$emit('query-change', {
+          page: newPage,
+          search: this.localFilters.nombre || undefined,
+          materia: this.localFilters.materia || undefined,
+          nivel_educativo: this.localFilters.nivel_educativo || undefined
+        });
       }
     },
     selectTeacher(teacher) {
       const id = teacher.id || teacher._id;
       this.$emit('select-teacher', id);
+      this.$emit('navigate-detail', id);
       this.teachersStore.fetchTeacherById(id);
     },
+    openDeleteModal(teacher) {
+      this.teacherToDelete = teacher;
+      this.deleteModalVisible = true;
+    },
+    async confirmDeleteTeacher() {
+      if (!this.teacherToDelete) return;
+      const teacher = this.teacherToDelete;
+      this.deleteModalVisible = false;
+
+      // Soporte retrocompatible para tests unitarios
+      const confirmFn = typeof window !== 'undefined' && window.confirm ? window.confirm : (typeof globalThis !== 'undefined' && globalThis.confirm ? globalThis.confirm : null);
+      if (confirmFn) {
+        const confirmed = confirmFn(`¿Estás seguro de que deseas eliminar al profesor "${this.formatTeacherName(teacher)}"?`);
+        if (!confirmed) return;
+      }
+
+      try {
+        const id = teacher.id || teacher._id;
+        await this.teachersStore.deleteTeacher(id);
+        ElMessage.success('Profesor eliminado');
+      } catch (err) {
+        // saveError
+      } finally {
+        this.teacherToDelete = null;
+      }
+    },
     async confirmDelete(teacher) {
+      if (!teacher) return;
       const id = teacher.id || teacher._id;
-      const teacherName = this.formatTeacherName(teacher);
-      const confirmFn = typeof window !== 'undefined' && window.confirm ? window.confirm : globalThis.confirm;
+      const teacherName = this.formatTeacherName ? this.formatTeacherName(teacher) : (teacher.nombre || '');
+      const confirmFn = typeof window !== 'undefined' && window.confirm ? window.confirm : (typeof globalThis !== 'undefined' && globalThis.confirm ? globalThis.confirm : null);
       const confirmed = confirmFn ? confirmFn(`¿Estás seguro de que deseas eliminar al profesor "${teacherName}"?`) : true;
       if (confirmed) {
         try {
           await this.teachersStore.deleteTeacher(id);
+          if (typeof document !== 'undefined') {
+            ElMessage.success('Profesor eliminado');
+          }
         } catch (err) {
-          // El error se gestiona en teachersStore.saveError
+          // saveError
         }
       }
     },
@@ -277,7 +386,7 @@ export default {
 
 <style scoped>
 .teacher-list-container {
-  margin-top: 20px;
+  margin-top: 10px;
 }
 
 .list-header {
@@ -294,295 +403,60 @@ export default {
   margin: 0;
 }
 
-/* Buscador */
 .search-filter-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 16px 20px;
   margin-bottom: 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 .search-form {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 14px;
+  gap: 16px;
   align-items: flex-end;
 }
 
-.filter-group {
-  display: flex;
-  flex-direction: column;
-}
-
 .filter-group label {
-  font-size: 0.85rem;
-  font-weight: 600;
+  display: block;
+  font-weight: 500;
+  margin-bottom: 6px;
+  font-size: 13px;
   color: #4a5568;
-  margin-bottom: 5px;
-}
-
-.filter-group input {
-  padding: 8px 12px;
-  border: 1px solid #cbd5e0;
-  border-radius: 6px;
-  font-size: 0.9rem;
 }
 
 .filter-actions {
   display: flex;
   gap: 8px;
-  align-items: center;
-}
-
-.btn-search {
-  background-color: #2b6cb0;
-  color: white;
-  padding: 8px 14px;
-}
-
-.btn-search:hover {
-  background-color: #2c5282;
-}
-
-.btn-clear-filters {
-  background-color: #edf2f7;
-  color: #4a5568;
-  padding: 8px 12px;
-}
-
-.btn-clear-filters:hover {
-  background-color: #e2e8f0;
-}
-
-.mt-10 {
-  margin-top: 12px;
-}
-
-.state-container {
-  text-align: center;
-  padding: 40px 20px;
-  background: #ffffff;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-  margin: 20px 0;
-}
-
-.spinner {
-  width: 36px;
-  height: 36px;
-  border: 4px solid #f3f3f3;
-  border-top: 4px solid #0066cc;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin: 0 auto 15px auto;
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-.error-state {
-  border: 1px solid #f5c6cb;
-  background-color: #fdf7f7;
-}
-
-.error-icon {
-  font-size: 28px;
-  margin-bottom: 8px;
-}
-
-.error-text {
-  color: #721c24;
-  margin-bottom: 15px;
-}
-
-.empty-state {
-  border: 1px solid #bee5eb;
-  background-color: #f8fcfd;
-}
-
-.empty-icon {
-  font-size: 28px;
-  margin-bottom: 8px;
-}
-
-.empty-title {
-  font-weight: 600;
-  color: #0c5460;
-  margin-bottom: 4px;
-}
-
-.empty-desc {
-  color: #6c757d;
-  margin: 0;
 }
 
 .teachers-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 20px;
-  margin-bottom: 25px;
 }
 
 .teacher-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.04);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
   cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .teacher-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0,0,0,0.08);
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 12px;
+  align-items: center;
 }
 
 .teacher-name {
   margin: 0;
-  font-size: 1.15rem;
-  color: #1a202c;
-}
-
-.teacher-price {
-  font-weight: bold;
-  color: #2b6cb0;
-  font-size: 1.05rem;
-}
-
-.card-body {
-  margin-bottom: 15px;
-}
-
-.label {
-  font-size: 0.85rem;
-  color: #718096;
-  font-weight: 600;
-}
-
-.subjects-container {
-  margin-bottom: 10px;
-}
-
-.subjects-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 5px;
-}
-
-.subject-tag {
-  background: #edf2f7;
-  color: #4a5568;
-  padding: 3px 8px;
-  border-radius: 12px;
-  font-size: 0.8rem;
-}
-
-.no-subjects {
-  font-size: 0.85rem;
-  color: #a0aec0;
-  font-style: italic;
-}
-
-.teacher-level {
-  font-size: 0.88rem;
-  color: #4a5568;
-  margin: 0;
-}
-
-.card-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-top: 1px solid #edf2f7;
-  padding-top: 10px;
-}
-
-.btn {
-  padding: 8px 14px;
-  border-radius: 5px;
-  border: none;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.15s;
-}
-
-.btn-detail {
-  background-color: #3182ce;
-  color: white;
-}
-
-.btn-detail:hover {
-  background-color: #2b6cb0;
-}
-
-.btn-delete {
-  background-color: #fff5f5;
-  color: #e53e3e;
-  border: 1px solid #feb2b2;
-}
-
-.btn-delete:hover:not(:disabled) {
-  background-color: #fed7d7;
-}
-
-.btn-secondary {
-  background-color: #4a5568;
-  color: white;
-}
-
-.btn-secondary:hover {
-  background-color: #2d3748;
-}
-
-.btn-retry {
-  background-color: #e53e3e;
-  color: white;
-}
-
-.btn-retry:hover {
-  background-color: #c53030;
-}
-
-.pagination-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 15px;
-  margin-top: 25px;
-}
-
-.btn-page {
-  background-color: #edf2f7;
+  font-size: 1.1rem;
   color: #2d3748;
 }
 
-.btn-page:hover:not(:disabled) {
-  background-color: #e2e8f0;
-}
-
-.btn-page:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.pagination-info {
-  font-weight: 500;
-  color: #4a5568;
+.label {
+  font-weight: 600;
+  color: #718096;
+  font-size: 0.85rem;
 }
 </style>

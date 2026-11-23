@@ -1,26 +1,35 @@
 <template>
-  <div class="teacher-form-card" data-testid="teacher-form-card">
-    <div class="form-header">
-      <h2>{{ isEditMode ? 'Editar Profesor' : 'Crear Nuevo Profesor' }}</h2>
-      <p class="subtitle">
-        {{ isEditMode ? 'Modifica los datos del perfil del profesor' : 'Completa la información para dar de alta al profesor' }}
-      </p>
-    </div>
+  <el-card class="teacher-form-card" data-testid="teacher-form-card" shadow="hover">
+    <template #header>
+      <div class="form-header">
+        <h2>{{ isEditMode ? 'Editar Profesor' : 'Crear Nuevo Profesor' }}</h2>
+        <p class="subtitle">
+          {{ isEditMode ? 'Modifica los datos del perfil del profesor' : 'Completa la información para dar de alta al profesor' }}
+        </p>
+      </div>
+    </template>
 
-    <!-- Mensaje de error del backend/guardado -->
-    <div v-if="teachersStore.saveError" class="alert alert-error" data-testid="save-error-alert">
-      <span>{{ teachersStore.saveError }}</span>
-    </div>
+    <!-- Mensaje de error del backend/guardado con el-alert -->
+    <el-alert
+      v-if="teachersStore.saveError"
+      :title="teachersStore.saveError"
+      type="error"
+      show-icon
+      closable
+      style="margin-bottom: 20px"
+      data-testid="save-error-alert"
+      @close="teachersStore.saveError = null"
+    />
 
     <form @submit.prevent="handleSubmit" novalidate>
       <div class="form-group" :class="{ 'has-error': errors.nombre }">
         <label for="nombre">Nombre <span class="required">*</span></label>
-        <input
+        <el-input
           id="nombre"
           v-model="formData.nombre"
-          type="text"
           placeholder="Ej. María"
           data-testid="input-nombre"
+          :class="{ 'is-error': errors.nombre }"
         />
         <span v-if="errors.nombre" class="error-msg" data-testid="error-nombre">
           {{ errors.nombre }}
@@ -29,10 +38,9 @@
 
       <div class="form-group">
         <label for="apellido">Apellido</label>
-        <input
+        <el-input
           id="apellido"
           v-model="formData.apellido"
-          type="text"
           placeholder="Ej. Gómez"
           data-testid="input-apellido"
         />
@@ -40,12 +48,12 @@
 
       <div class="form-group" :class="{ 'has-error': errors.tematica_imparte }">
         <label for="tematica_imparte">Materias / Temática que imparte <span class="required">*</span></label>
-        <input
+        <el-input
           id="tematica_imparte"
           v-model="formData.tematica_imparte"
-          type="text"
           placeholder="Ej. Matemáticas, Física (separadas por coma)"
           data-testid="input-tematica"
+          :class="{ 'is-error': errors.tematica_imparte }"
         />
         <span v-if="errors.tematica_imparte" class="error-msg" data-testid="error-tematica">
           {{ errors.tematica_imparte }}
@@ -54,12 +62,12 @@
 
       <div class="form-group" :class="{ 'has-error': errors.nivel_educativo_imparte }">
         <label for="nivel_educativo_imparte">Nivel educativo que imparte <span class="required">*</span></label>
-        <input
+        <el-input
           id="nivel_educativo_imparte"
           v-model="formData.nivel_educativo_imparte"
-          type="text"
           placeholder="Ej. Secundaria, Bachillerato, Universidad"
           data-testid="input-nivel"
+          :class="{ 'is-error': errors.nivel_educativo_imparte }"
         />
         <span v-if="errors.nivel_educativo_imparte" class="error-msg" data-testid="error-nivel">
           {{ errors.nivel_educativo_imparte }}
@@ -68,7 +76,7 @@
 
       <div class="form-group" :class="{ 'has-error': errors.precio_hora }">
         <label for="precio_hora">Precio por hora (€)</label>
-        <input
+        <el-input
           id="precio_hora"
           v-model="formData.precio_hora"
           type="number"
@@ -76,6 +84,7 @@
           step="any"
           placeholder="Ej. 20"
           data-testid="input-precio"
+          :class="{ 'is-error': errors.precio_hora }"
         />
         <span v-if="errors.precio_hora" class="error-msg" data-testid="error-precio">
           {{ errors.precio_hora }}
@@ -84,42 +93,44 @@
 
       <div class="form-group">
         <label for="biografia">Descripción / Biografía</label>
-        <textarea
+        <el-input
           id="biografia"
           v-model="formData.biografia"
-          rows="4"
+          type="textarea"
+          :rows="4"
           placeholder="Breve reseña sobre experiencia y metodología"
           data-testid="input-biografia"
-        ></textarea>
+        />
       </div>
 
       <div class="form-actions">
-        <button
-          type="button"
+        <el-button
+          type="default"
           class="btn btn-cancel"
           :disabled="teachersStore.saving"
           @click="handleCancel"
           data-testid="btn-cancel"
         >
           Cancelar
-        </button>
-
-        <button
-          type="submit"
+        </el-button>
+        <el-button
+          type="primary"
+          native-type="submit"
           class="btn btn-primary"
+          :loading="teachersStore.saving"
           :disabled="teachersStore.saving"
           data-testid="btn-submit"
         >
-          <span v-if="teachersStore.saving">Guardando...</span>
-          <span v-else>{{ isEditMode ? 'Guardar Cambios' : 'Crear Profesor' }}</span>
-        </button>
+          {{ teachersStore.saving ? 'Guardando...' : (isEditMode ? 'Guardar Cambios' : 'Crear Profesor') }}
+        </el-button>
       </div>
     </form>
-  </div>
+  </el-card>
 </template>
 
 <script>
 import { useTeachersStore } from '@/stores/teachers';
+import { ElMessage } from 'element-plus';
 
 export default {
   name: 'TeacherForm',
@@ -147,6 +158,7 @@ export default {
       errors: {
         nombre: null,
         tematica_imparte: null,
+        nivel_educativo_imparte: null,
         precio_hora: null
       }
     };
@@ -245,9 +257,11 @@ export default {
         if (this.isEditMode) {
           const id = this.teacher.id || this.teacher._id;
           const result = await this.teachersStore.updateTeacher(id, payload);
+          ElMessage.success('Profesor actualizado con éxito');
           this.$emit('save-success', result);
         } else {
           const result = await this.teachersStore.createTeacher(payload);
+          ElMessage.success('Profesor creado con éxito');
           this.$emit('save-success', result);
         }
       } catch (err) {
@@ -265,18 +279,8 @@ export default {
 
 <style scoped>
 .teacher-form-card {
-  background: #ffffff;
-  border-radius: 8px;
-  padding: 28px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-  max-width: 600px;
+  max-width: 650px;
   margin: 0 auto;
-}
-
-.form-header {
-  margin-bottom: 24px;
-  border-bottom: 1px solid #edf2f7;
-  padding-bottom: 14px;
 }
 
 .form-header h2 {
@@ -288,15 +292,6 @@ export default {
   color: #718096;
   margin: 0;
   font-size: 0.95rem;
-}
-
-.alert-error {
-  background-color: #fde8e8;
-  color: #9b1c1c;
-  border: 1px solid #f8b4b4;
-  padding: 12px 16px;
-  border-radius: 6px;
-  margin-bottom: 20px;
 }
 
 .form-group {
@@ -316,30 +311,8 @@ label {
   color: #e53e3e;
 }
 
-input[type="text"],
-input[type="number"],
-textarea {
-  padding: 10px 14px;
-  border: 1px solid #cbd5e0;
-  border-radius: 6px;
-  font-size: 0.95rem;
-  font-family: inherit;
-  transition: border-color 0.15s;
-}
-
-input:focus,
-textarea:focus {
-  outline: none;
-  border-color: #3182ce;
-  box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.15);
-}
-
-.has-error input {
-  border-color: #e53e3e;
-}
-
 .error-msg {
-  color: #e53e3e;
+  color: #f56c6c;
   font-size: 0.85rem;
   margin-top: 5px;
 }
@@ -351,37 +324,5 @@ textarea:focus {
   margin-top: 24px;
   padding-top: 18px;
   border-top: 1px solid #edf2f7;
-}
-
-.btn {
-  padding: 10px 20px;
-  border-radius: 6px;
-  border: none;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.btn-primary {
-  background-color: #0066cc;
-  color: white;
-}
-
-.btn-primary:hover:not(:disabled) {
-  background-color: #0052a3;
-}
-
-.btn-cancel {
-  background-color: #edf2f7;
-  color: #4a5568;
-}
-
-.btn-cancel:hover:not(:disabled) {
-  background-color: #e2e8f0;
-}
-
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 </style>

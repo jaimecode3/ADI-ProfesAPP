@@ -1,52 +1,77 @@
 <template>
-  <div class="login-form-container">
-    <h2>Iniciar sesión</h2>
+  <el-card class="login-form-container" shadow="hover">
+    <template #header>
+      <h2>Iniciar sesión</h2>
+    </template>
     
-    <div v-if="apiError" class="alert alert-error" role="alert">
-      {{ apiError }}
-    </div>
+    <el-alert
+      v-if="apiError"
+      :title="apiError"
+      type="error"
+      show-icon
+      closable
+      style="margin-bottom: 1rem"
+      @close="apiError = null"
+    />
 
     <form @submit.prevent="handleSubmit" novalidate>
       <div class="form-group">
         <label for="email">Correo electrónico:</label>
-        <input
+        <el-input
           id="email"
           v-model="email"
           type="email"
           placeholder="ejemplo@correo.com"
-          :class="{ 'input-error': errors.email }"
+          :class="{ 'is-error': errors.email, 'input-error': errors.email }"
           @input="errors.email = null"
         />
-        <span v-if="errors.email" class="field-error">{{ errors.email }}</span>
+        <div v-if="errors.email" class="field-error" style="color: #f56c6c; font-size: 12px; margin-top: 4px">
+          {{ errors.email }}
+        </div>
       </div>
 
-      <div class="form-group">
+      <div class="form-group" style="margin-top: 1rem">
         <label for="password">Contraseña:</label>
-        <input
+        <el-input
           id="password"
           v-model="password"
           type="password"
+          show-password
           placeholder="Tu contraseña"
-          :class="{ 'input-error': errors.password }"
+          :class="{ 'is-error': errors.password, 'input-error': errors.password }"
           @input="errors.password = null"
         />
-        <span v-if="errors.password" class="field-error">{{ errors.password }}</span>
+        <div v-if="errors.password" class="field-error" style="color: #f56c6c; font-size: 12px; margin-top: 4px">
+          {{ errors.password }}
+        </div>
       </div>
 
-      <div class="form-actions">
-        <button type="submit" :disabled="loading" class="btn btn-primary">
+      <div class="form-actions" style="margin-top: 1.5rem; display: flex; gap: 0.5rem">
+        <el-button
+          type="primary"
+          native-type="submit"
+          :loading="loading"
+          :disabled="loading"
+          class="btn btn-primary"
+        >
           {{ loading ? 'Iniciando sesión...' : 'Entrar' }}
-        </button>
-        <button v-if="showCancel" type="button" @click="$emit('cancel')" class="btn btn-secondary">
+        </el-button>
+        <el-button
+          v-if="showCancel"
+          type="default"
+          @click="$emit('cancel')"
+          class="btn btn-secondary"
+        >
           Cancelar
-        </button>
+        </el-button>
       </div>
     </form>
-  </div>
+  </el-card>
 </template>
 
 <script>
 import authService from '@/services/authService';
+import { ElMessage } from 'element-plus';
 
 export default {
   name: 'LoginForm',
@@ -74,7 +99,7 @@ export default {
       this.errors = { email: null, password: null };
       let isValid = true;
 
-      const trimmedEmail = this.email.trim();
+      const trimmedEmail = this.email ? this.email.trim() : '';
       if (!trimmedEmail) {
         this.errors.email = 'El correo electrónico es obligatorio';
         isValid = false;
@@ -103,6 +128,7 @@ export default {
       this.loading = true;
       try {
         const session = await authService.login(this.email.trim(), this.password);
+        ElMessage.success('Sesión iniciada correctamente');
         this.$emit('login-success', session);
       } catch (err) {
         this.apiError = err.message || 'Error al iniciar sesión';
@@ -116,104 +142,15 @@ export default {
 
 <style scoped>
 .login-form-container {
-  max-width: 400px;
+  max-width: 420px;
   margin: 20px auto;
-  padding: 24px;
-  background: #ffffff;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
-.login-form-container h2 {
-  margin-top: 0;
-  margin-bottom: 20px;
-  color: #333;
-}
-
-.form-group {
-  margin-bottom: 16px;
-  display: flex;
-  flex-direction: column;
 }
 
 .form-group label {
-  font-weight: bold;
+  display: block;
+  font-weight: 500;
   margin-bottom: 6px;
   font-size: 14px;
-  color: #444;
-}
-
-.form-group input {
-  padding: 10px 12px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 14px;
-  transition: border-color 0.2s;
-}
-
-.form-group input:focus {
-  outline: none;
-  border-color: #0066cc;
-}
-
-.form-group input.input-error {
-  border-color: #d32f2f;
-  background-color: #fff8f8;
-}
-
-.field-error {
-  color: #d32f2f;
-  font-size: 12px;
-  margin-top: 4px;
-}
-
-.alert-error {
-  background-color: #ffebee;
-  color: #c62828;
-  padding: 10px 14px;
-  border-radius: 4px;
-  margin-bottom: 16px;
-  font-size: 14px;
-  border: 1px solid #ffcdd2;
-}
-
-.form-actions {
-  display: flex;
-  gap: 12px;
-  margin-top: 20px;
-}
-
-.btn {
-  padding: 10px 16px;
-  border-radius: 4px;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
-  border: none;
-}
-
-.btn-primary {
-  background-color: #0066cc;
-  color: white;
-  flex: 1;
-}
-
-.btn-primary:hover:not(:disabled) {
-  background-color: #0052a3;
-}
-
-.btn-primary:disabled {
-  background-color: #99c2ea;
-  cursor: not-allowed;
-}
-
-.btn-secondary {
-  background-color: #e0e0e0;
   color: #333;
-}
-
-.btn-secondary:hover {
-  background-color: #d0d0d0;
 }
 </style>

@@ -1,8 +1,20 @@
 <template>
   <header class="navbar">
     <div class="navbar-brand">
-      <strong>Plataforma Profesores</strong>
+      <router-link to="/" class="brand-link">
+        <strong>Plataforma Profesores</strong>
+      </router-link>
     </div>
+
+    <nav class="navbar-nav">
+      <router-link to="/" class="nav-item">Profesores</router-link>
+      <router-link v-if="sessionStore.isAuthenticated" to="/teachers/new" class="nav-item">
+        Crear Profesor
+      </router-link>
+      <router-link v-if="sessionStore.isAuthenticated" to="/reservas" class="nav-item">
+        Mis Reservas
+      </router-link>
+    </nav>
 
     <div class="navbar-actions">
       <!-- Usuario Autenticado -->
@@ -10,16 +22,18 @@
         <span class="user-greeting">
           Hola, <strong>{{ displayName }}</strong>
         </span>
-        <button type="button" @click="handleLogout" class="btn btn-outline">
+        <el-button type="info" plain size="small" @click="handleLogout" class="btn-logout">
           Cerrar sesión
-        </button>
+        </el-button>
       </template>
 
       <!-- Usuario Anónimo / No Autenticado -->
       <template v-else>
-        <button type="button" @click="$emit('open-login')" class="btn btn-primary">
-          Iniciar sesión
-        </button>
+        <router-link to="/login">
+          <el-button type="primary" size="small">
+            Iniciar sesión
+          </el-button>
+        </router-link>
       </template>
     </div>
   </header>
@@ -59,6 +73,27 @@ export default {
   background-color: #2c3e50;
   color: #ffffff;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.brand-link {
+  color: #fff;
+  text-decoration: none;
+}
+
+.navbar-nav {
+  display: flex;
+  gap: 16px;
+}
+
+.nav-item {
+  color: #ecf0f1;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.nav-item:hover, .nav-item.router-link-exact-active {
+  color: #409eff;
 }
 
 .navbar-brand {
