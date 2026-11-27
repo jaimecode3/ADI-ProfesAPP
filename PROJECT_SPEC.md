@@ -31,7 +31,6 @@ Un profesor imparte varias áreas de enseñanza, en diferentes fechas. Un alumno
 
 ## Fuera de alcance
 
-- Interfaz gráfica / Frontend (Todo).
 - Panel de gestión para el perfil de profesor.
 - Pasarela de pago real.
 - Chat en tiempo real.
