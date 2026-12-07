@@ -2,19 +2,28 @@ import { createRouter, createWebHistory } from '@ionic/vue-router';
 import type { RouteRecordRaw } from 'vue-router';
 
 import { useSessionStore } from '@/stores/session';
-import HomePage from '../pages/HomePage.vue';
 import LoginPage from '../pages/LoginPage.vue';
+import TeacherDetailPage from '../pages/TeacherDetailPage.vue';
+import TeacherListPage from '../pages/TeacherListPage.vue';
 
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
-    redirect: '/home'
+    redirect: '/teachers'
+  },
+  {
+    path: '/teachers',
+    name: 'TeacherList',
+    component: TeacherListPage
+  },
+  {
+    path: '/teachers/:id',
+    name: 'TeacherDetail',
+    component: TeacherDetailPage
   },
   {
     path: '/home',
-    name: 'Home',
-    component: HomePage,
-    meta: { requiresAuth: true }
+    redirect: '/teachers'
   },
   {
     path: '/login',

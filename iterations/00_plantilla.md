@@ -35,8 +35,8 @@
 ## AI_LOG
 
 ### Herramienta usada
-- Herramienta: Antigravity
-- Modelo: Gemini 3.8 Flash
+- Herramienta: opencode
+- Modelo: Muse Spark 1.3
 - Tipo: modelo en la nube
 
 ### Uso realizado

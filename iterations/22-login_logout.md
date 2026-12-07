@@ -116,8 +116,8 @@ Que el usuario pueda iniciar y cerrar sesión desde la app, y que la navegación
 ## AI_LOG
 
 ### Herramienta usada
-- Herramienta: Antigravity
-- Modelo: Gemini 3.8 Flash
+- Herramienta: opencode
+- Modelo: Muse Spark 1.3
 - Tipo: modelo en la nube
 
 ### Uso realizado
@@ -135,7 +135,11 @@ TEST_PLAN de la iteración 22 redactado con el formato de la 21: 18 casos manual
 
 ### Decisión del estudiante
 
+Se tomó la decision, una vez terminadas todas las pruebas del nuevo codigo, de no realizar la validacion sobre el emulador android hasta que todo haya finalizado y se haya probado en navegador simplemente. Sino, se esta abriendo constantemente el emulador, que por la velocidad del ordenador tarda demasiado en cargar las cosas
+
 ### Correcciones manuales
+
+Unicamente revisar el codigo del login puesto que los usuarios de prueba que se pusieron no se encontraban al hacer login y daba error. Una vez se encontró el problema, que tenia que ver con el envío de los mensajes ya se pudo arreglar.
 
 ## COMMITS RELACIONADOS
 

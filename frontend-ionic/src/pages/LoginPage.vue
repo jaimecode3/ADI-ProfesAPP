@@ -25,7 +25,7 @@ export default {
   },
   methods: {
     onLoginSuccess() {
-      const redirect = this.$route.query.redirect || '/home';
+      const redirect = this.$route.query.redirect || '/teachers';
       this.$router.replace(redirect);
     },
     async showExpiredNotice() {

@@ -8,8 +8,12 @@ export const useTeachersStore = defineStore('teachers', {
     page: 1,
     limit: 6,
     totalPages: 1,
+    hasMore: true,
     loading: false,
     error: null,
+    loadingMore: false,
+    moreError: null,
+    refreshing: false,
     selectedTeacher: null,
     selectedTeacherId: null,
     detailLoading: false,
@@ -77,6 +81,8 @@ export const useTeachersStore = defineStore('teachers', {
         this.items = profesores;
         this.total = total;
         this.totalPages = Math.max(1, Math.ceil(this.total / this.limit));
+        this.hasMore = this.items.length < this.total;
+        this.moreError = null;
       } catch (err) {
         // En búsqueda, si el backend responde 404 significa que no hay profesores con esos filtros
         if (err && err.status === 404) {
@@ -90,6 +96,86 @@ export const useTeachersStore = defineStore('teachers', {
       } finally {
         this.loading = false;
       }
+    },
+
+    async fetchNextPage() {
+      if (this.loading || this.loadingMore || this.refreshing || !this.hasMore) return;
+      this.loadingMore = true;
+      this.moreError = null;
+      const nextPage = this.page + 1;
+      try {
+        let response;
+        if (this.hasActiveFilters()) {
+          response = await teacherService.search({
+            nombre: this.filters.nombre?.trim() || undefined,
+            materia: this.filters.materia?.trim() || undefined,
+            nivel_educativo: this.filters.nivel_educativo?.trim() || undefined,
+            page: nextPage,
+            limit: this.limit
+          });
+        } else {
+          response = await teacherService.list({ page: nextPage, limit: this.limit });
+        }
+        let profesores = [];
+        let total = this.total;
+        if (Array.isArray(response)) {
+          profesores = response;
+          total = this.items.length + response.length;
+        } else if (response && typeof response === 'object') {
+          profesores = response.profesores || response.items || response.data || [];
+          total = response.total !== undefined ? response.total : this.items.length + profesores.length;
+        }
+        this.items = [...this.items, ...profesores];
+        this.total = total;
+        this.page = nextPage;
+        this.totalPages = Math.max(1, Math.ceil(this.total / this.limit));
+        this.hasMore = this.items.length < this.total;
+      } catch (err) {
+        this.moreError = err.message || 'Error al cargar más profesores';
+      } finally {
+        this.loadingMore = false;
+      }
+    },
+
+    async refreshTeachers() {
+      if (this.refreshing) return;
+      this.refreshing = true;
+      this.moreError = null;
+      const backup = { items: [...this.items], total: this.total, page: this.page, hasMore: this.hasMore };
+      try {
+        this.filters = { nombre: '', materia: '', nivel_educativo: '' };
+        await this.fetchTeachers(1);
+        if (this.error) {
+          this.items = backup.items;
+          this.total = backup.total;
+          this.page = backup.page;
+          this.hasMore = backup.hasMore;
+          throw new Error(this.error);
+        }
+      } finally {
+        this.refreshing = false;
+      }
+    },
+
+    resetTeachers() {
+      this.items = [];
+      this.total = 0;
+      this.page = 1;
+      this.limit = 6;
+      this.totalPages = 1;
+      this.hasMore = true;
+      this.loading = false;
+      this.error = null;
+      this.loadingMore = false;
+      this.moreError = null;
+      this.refreshing = false;
+      this.selectedTeacher = null;
+      this.selectedTeacherId = null;
+      this.detailError = null;
+      this.slots = [];
+      this.slotsTeacherId = null;
+      this.slotsError = null;
+      this.filters = { nombre: '', materia: '', nivel_educativo: '' };
     },
 
     async setFilters(newFilters = {}) {
