@@ -143,5 +143,5 @@ Unicamente revisar el codigo del login puesto que los usuarios de prueba que se 
 
 ## COMMITS RELACIONADOS
 
-commit x -->  
+commit 99406bc --> 22 añadido todo sobre la iteracion listado detalle sobre el emulador android, funciona
 
