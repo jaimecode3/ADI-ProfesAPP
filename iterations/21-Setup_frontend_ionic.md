@@ -128,7 +128,7 @@ Dejar preparado el entorno para que funcione en móvil con Ionic y Vue, con su e
 | `.env` ignorado + `.env.example` con explicación navegador/emulador | `git status` no muestra `.env`; `.env.example` define `VITE_API_BASE_URL` y explica navegador (`http://localhost:3000/api`) vs emulador Android (`http://10.0.2.2:3000/api` o IP LAN, `localhost` no vale) | Correcto. `git check-ignore` confirma `.env` ignorado; `.env.example` versionado con la tabla navegador/emulador |
 | La app arranca en el navegador | Home visible en la URL del CLI, `<ion-page>` renderizada, sin errores en consola ni pantalla en blanco | Correcto. `npm run dev -- --port 5174` → `VITE ready`; `GET /` devuelve 200 con la entrada `/src/main.ts` |
 | La app habla con el backend real (navegador) | Con backend levantado, `teacherService.list({ page: 1, limit: 5 })` (desde consola o chequeo temporal) devuelve `{ profesores, total }` y `GET /api/health` responde `{ status: "ok" }`; un backend apagado produce error normalizado `{ status: 0, message }`, no excepción cruda | Correcto (vía HTTP directa). Backend con `seed` + `node src/server.js`: `GET /api/health` → `ok`; `GET /api/profesores?page=1&limit=5` → `total=14`, 5 items; `GET /profesores/xxx` → 404 propagado |
-| La app abre en el emulador Android contra el backend real | `ionic cap run android` abre la Home en el emulador sin pantalla en blanco; con `.env` apuntando a `10.0.2.2`/IP LAN hay conectividad al backend (mismo chequeo que en navegador) | No verificado en este equipo: sin Android SDK/`adb` (`ANDROID_HOME` vacía). Queda `ionic build` OK (`dist/` generado) y `.env` documentado; ejecutar `ionic cap run android` donde haya SDK |
+| La app abre en el emulador Android contra el backend real | `ionic cap run android` abre la Home en el emulador sin pantalla en blanco; con `.env` apuntando a `10.0.2.2`/IP LAN hay conectividad al backend (mismo chequeo que en navegador) | Correcto. APK `app-debug.apk` instalado en `Medium_Phone_API_37.0` (`emulator-5554`) y Home renderizada ("La app arranca correctamente", `Backend: http://10.0.2.2:3000/api`, capturas por `screencap`); Chrome en el emulador devolvió `{"status":"ok","service":"app-profes-api"}` de `http://10.0.2.2:3000/api/health`. Incidencias del entorno (no de la app): JBR de Studio es Java 25 (se usó Temurin 21), `android.overridePathCheck=true` por la `á` de la ruta, y `cap run` falla al rearrancar adb ("device still authorizing") → despliegue manual con `adb install` + `am start` |
 | Pantalla inicial vacía de comprobación | `pages/HomePage.vue` muestra solo título/texto de arranque (sin login, listado, formularios ni estilos propios) y ruta `/` → `/home` funciona | Correcto. Home con `<ion-page>`, título, texto de arranque y URL del backend en uso; ruta `/` → redirect `/home` (plantilla, sin cambios) |
 | Datos de prueba: 2 usuarios + paginación | `npm run seed` deja usuario A `usuario.a@example.com / 123456` (con datos: 14 profesores, 1 reserva `res-a-1`) y usuario B `usuario.b@example.com / 123456` (sin datos); 14 profesores permiten probar `limit=5` → 3 páginas | Correcto. `npm run seed` verificado: 2 usuarios (`usuario.a@` y `usuario.b@`), 14 profesores, 1 reserva |
 | README inicial de `frontend-ionic/` | Explica instalar (`npm install`), arrancar backend (`seed` + `dev`), arrancar app (`npm run dev`/`ionic serve`), abrir en emulador (`build` + `cap run android` + `.env` con IP) y qué usuarios de prueba usar | Correcto. `frontend-ionic/README.md` creado con esos apartados más la tabla de reutilización |
@@ -178,9 +178,13 @@ Después la ia añade un resumen detallado del plan con todos los archvios tocad
 
 ### Decisión del estudiante
 
+Se tomó la decision de descargar el emulador de android para windows "Android Emulator" en laversion rabbit 2 y se configuró debidamente creando un device android 17 con api 37.0 para hacer las pruebas con ese sistema android real
+
 ### Correcciones manuales
+
+Hubo que configurar bastante la parte del emulador porque no conectaban bien con el backend y tenia muchos problemas al principio porque el emulador daba siempre "el buscador no responde". Se consiguió arreglar finalmente.
 
 ## COMMITS RELACIONADOS
 
-commit x -->  
+commit 530d938 -->  21 añadido plan, testplan, implementacion del setup con ionic
 

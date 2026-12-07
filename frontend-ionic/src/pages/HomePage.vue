@@ -3,29 +3,67 @@
     <ion-header :translucent="true">
       <ion-toolbar>
         <ion-title>App Profes</ion-title>
+        <ion-buttons slot="end">
+          <ion-button @click="confirmLogout">Salir</ion-button>
+        </ion-buttons>
       </ion-toolbar>
     </ion-header>
 
-    <ion-content :fullscreen="true">
-      <ion-header collapse="condense">
-        <ion-toolbar>
-          <ion-title size="large">App Profes</ion-title>
-        </ion-toolbar>
-      </ion-header>
-
+    <ion-content :fullscreen="true" class="ion-padding">
       <div id="container">
-        <strong>La app arranca correctamente</strong>
-        <p>Pantalla inicial vacía de comprobación (iteración 21).</p>
-        <p>Backend: {{ apiBase }}</p>
+        <strong>Hola, {{ userName }}</strong>
+        <p>Pantalla principal provisional (iteración 22).</p>
       </div>
     </ion-content>
   </ion-page>
 </template>
 
-<script setup lang="ts">
-import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
+<script>
+import {
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonPage,
+  IonTitle,
+  IonToolbar,
+  alertController
+} from '@ionic/vue';
+import authService from '@/services/authService';
+import { useSessionStore } from '@/stores/session';
 
-const apiBase = import.meta.env.VITE_API_BASE_URL || '(no configurada: revisa frontend-ionic/.env)';
+export default {
+  name: 'HomePage',
+  components: { IonButton, IonButtons, IonContent, IonHeader, IonPage, IonTitle, IonToolbar },
+  computed: {
+    userName() {
+      const sessionStore = useSessionStore();
+      return (sessionStore.user && sessionStore.user.nombre) || '';
+    }
+  },
+  methods: {
+    async confirmLogout() {
+      const alert = await alertController.create({
+        header: 'Cerrar sesión',
+        message: '¿Seguro que quieres cerrar la sesión?',
+        buttons: [
+          { text: 'Cancelar', role: 'cancel' },
+          {
+            text: 'Salir',
+            handler: () => {
+              this.doLogout();
+            }
+          }
+        ]
+      });
+      await alert.present();
+    },
+    doLogout() {
+      authService.logout();
+      this.$router.replace('/login');
+    }
+  }
+};
 </script>
 
 <style scoped>
