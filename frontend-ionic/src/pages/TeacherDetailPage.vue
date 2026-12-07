@@ -6,6 +6,9 @@
           <ion-back-button default-href="/teachers" text="Atrás" />
         </ion-buttons>
         <ion-title>Detalle del profesor</ion-title>
+        <ion-buttons slot="end">
+          <ion-button v-if="canEdit" @click="goEdit" data-testid="btn-edit-teacher">Editar</ion-button>
+        </ion-buttons>
       </ion-toolbar>
     </ion-header>
 
@@ -54,6 +57,7 @@ import {
   IonTitle,
   IonToolbar
 } from '@ionic/vue';
+import { useSessionStore } from '@/stores/session';
 import { useTeachersStore } from '@/stores/teachers';
 
 export default {
@@ -69,6 +73,14 @@ export default {
     },
     teacherId() {
       return this.$route.params.id;
+    },
+    canEdit() {
+      const t = this.teachersStore.selectedTeacher;
+      const sessionStore = useSessionStore();
+      if (!t || !sessionStore.isAuthenticated) return false;
+      if (!t.id_usuario) return true;
+      const uid = sessionStore.user && sessionStore.user.id;
+      return Boolean(uid) && String(t.id_usuario) === String(uid);
     }
   },
   mounted() {
@@ -85,6 +97,9 @@ export default {
     },
     retry() {
       this.load();
+    },
+    goEdit() {
+      this.$router.push(`/teachers/${this.teacherId}/edit`);
     },
     formatName(teacher) {
       return [teacher.nombre, teacher.apellido].filter(Boolean).join(' ');

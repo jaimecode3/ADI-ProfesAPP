@@ -4,6 +4,7 @@ import type { RouteRecordRaw } from 'vue-router';
 import { useSessionStore } from '@/stores/session';
 import LoginPage from '../pages/LoginPage.vue';
 import TeacherDetailPage from '../pages/TeacherDetailPage.vue';
+import TeacherFormPage from '../pages/TeacherFormPage.vue';
 import TeacherListPage from '../pages/TeacherListPage.vue';
 
 const routes: RouteRecordRaw[] = [
@@ -17,9 +18,23 @@ const routes: RouteRecordRaw[] = [
     component: TeacherListPage
   },
   {
+    path: '/teachers/new',
+    name: 'TeacherCreate',
+    component: TeacherFormPage,
+    props: { mode: 'create' },
+    meta: { requiresAuth: true }
+  },
+  {
     path: '/teachers/:id',
     name: 'TeacherDetail',
     component: TeacherDetailPage
+  },
+  {
+    path: '/teachers/:id/edit',
+    name: 'TeacherEdit',
+    component: TeacherFormPage,
+    props: { mode: 'edit' },
+    meta: { requiresAuth: true }
   },
   {
     path: '/home',

@@ -61,6 +61,10 @@
       >
         <ion-infinite-scroll-content loading-text="Cargando más profesores..." />
       </ion-infinite-scroll>
+
+      <ion-fab v-if="isAuthenticated" vertical="bottom" horizontal="end" slot="fixed" data-testid="fab-add">
+        <ion-fab-button @click="goCreate" data-testid="btn-add-teacher">+</ion-fab-button>
+      </ion-fab>
     </ion-content>
   </ion-page>
 </template>
@@ -70,6 +74,8 @@ import {
   IonButton,
   IonButtons,
   IonContent,
+  IonFab,
+  IonFabButton,
   IonHeader,
   IonInfiniteScroll,
   IonInfiniteScrollContent,
@@ -92,7 +98,7 @@ import { useTeachersStore } from '@/stores/teachers';
 export default {
   name: 'TeacherListPage',
   components: {
-    IonButton, IonButtons, IonContent, IonHeader, IonInfiniteScroll, IonInfiniteScrollContent,
+    IonButton, IonButtons, IonContent, IonFab, IonFabButton, IonHeader, IonInfiniteScroll, IonInfiniteScrollContent,
     IonItem, IonLabel, IonList, IonPage, IonRefresher, IonRefresherContent, IonSpinner,
     IonTitle, IonToolbar
   },
@@ -172,6 +178,9 @@ export default {
     },
     goLogin() {
       this.$router.push('/login');
+    },
+    goCreate() {
+      this.$router.push('/teachers/new');
     },
     async confirmLogout() {
       const alert = await alertController.create({
