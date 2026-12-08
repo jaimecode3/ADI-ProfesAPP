@@ -147,7 +147,12 @@ Plan escrito en iterations/24-crear_editar.md:53-85: form Ionic compartido crear
 
 ### Decisión del estudiante
 
+Decisión de probar todos y cada uno de los casos de la app hasta el momento manualmente, donde se vió el bug de los mensajes duplicados explciado abajo.
+
 ### Correcciones manuales
+
+Se vió un problema con las confirmaciones de los mensajes a la hora de salir de crear un profesor o de editarlo. Te da un mensaje de confirmacion y si pulsabas "si, quiero salir", se mostraba el mensaje dos veces
+
 
 ## COMMITS RELACIONADOS
 
