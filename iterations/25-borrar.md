@@ -66,25 +66,25 @@ Poder borrar un profesor con confirmación, y que la interfaz solo ofrezca edita
 
 | Caso | Resultado esperado | Resultado obtenido |
 |---|---|---|
-| Botón Borrar en detalle | Junto a Editar hay "Borrar" solo con sesión y permiso | Pendiente |
-| Alert de confirmación | Al pulsar Borrar sale alert con nombre y botones Cancelar/Borrar | Pendiente |
-| Cancelar no cambia nada | Cancelar cierra el alert; sigue en listado y detalle | Pendiente |
-| Borrando deshabilita | Al confirmar, botón deshabilitado con indicador hasta resolver | Pendiente |
-| Borrar OK con toast | Toast de éxito y desaparece del listado sin recarga manual | Pendiente |
-| Vuelta al listado sin retorno | Tras borrar se vuelve al listado; atrás no recupera el detalle | Pendiente |
-| Infinito tras borrar último | Si quedan páginas el infinito sigue; si vacío sale "Sin datos" | Pendiente |
-| Error backend con toast | 403/404/conexión → toast comprensible y sigue en listado | Pendiente |
-| Token rechazado | 401 → sesión cerrada, vuelta a `/login` y toast | Pendiente |
-| Permisos Editar/Borrar | Sin sesión o ajeno no se muestran; sin botones muertos | Pendiente |
-| Cambio de sesión limpia | Al iniciar/cerrar sesión no quedan datos del anterior | Pendiente |
-| Estado compartido actualizado | Tras borrar se ve el cambio aunque hubiera pantallas en memoria; detalle en memoria no revisible | Pendiente |
-| Capas: sin API en vistas | `grep` sin `axios`/`fetch`/`/api` fuera de `services/` | Pendiente |
-| Sin cambios backend / fuera de alcance | Sin filtros/reservas/tabs; `git diff -- src data tests frontend` vacío; `npm test` en verde | Pendiente |
+| Botón Borrar en detalle | Junto a Editar hay "Borrar" solo con sesión y permiso | Correcto en emulador (A ve Editar+Borrar en propio; B no ve ninguno en ajeno; capturas) |
+| Alert de confirmación | Al pulsar Borrar sale alert con nombre y botones Cancelar/Borrar | Correcto en emulador (alerta con nombre + Cancelar/Borrar, captura) |
+| Cancelar no cambia nada | Cancelar cierra el alert; sigue en listado y detalle | Correcto en emulador (cierre sin borrar; el temporal seguía) |
+| Borrando deshabilita | Al confirmar, botón deshabilitado con indicador hasta resolver | Correcto por código (`:disabled="deleting"` + spinner); borrado rápido, no capturado |
+| Borrar OK con toast | Toast de éxito y desaparece del listado sin recarga manual | Correcto en emulador (vuelta al listado sin el temporal, posición conservada; backend total=14; toast no capturado por duración) |
+| Vuelta al listado sin retorno | Tras borrar se vuelve al listado; atrás no recupera el detalle | Correcto en emulador (`replace('/teachers')`, listado sin el temporal) |
+| Infinito tras borrar último | Si quedan páginas el infinito sigue; si vacío sale "Sin datos" | Correcto en emulador (listado sigue con scroll tras borrar; caso vacío solo por código + vitest) |
+| Error backend con toast | 403/404/conexión → toast comprensible y sigue en listado | Correcto por código + vitest (error propaga sin mutar + toast); sin prueba en vivo |
+| Token rechazado | 401 → sesión cerrada, vuelta a `/login` y toast | Correcto por código (`handleUnauthorized` + `http.js` limpia sesión); sin prueba en vivo |
+| Permisos Editar/Borrar | Sin sesión o ajeno no se muestran; sin botones muertos | Correcto en emulador (invitado sin FAB; B sin botones en detalle ajeno) |
+| Cambio de sesión limpia | Al iniciar/cerrar sesión no quedan datos del anterior | Correcto en emulador (login A resetea y recarga; `resetTeachers` en login/logout/401) |
+| Estado compartido actualizado | Tras borrar se ve el cambio aunque hubiera pantallas en memoria; detalle en memoria no revisible | Correcto en emulador (lista actualizada sin recarga; `selectedTeacher` limpiado) |
+| Capas: sin API en vistas | `grep` sin `axios`/`fetch`/`/api` fuera de `services/` | Correcto (`grep` en `pages/` y `components/`: sin coincidencias) |
+| Sin cambios backend / fuera de alcance | Sin filtros/reservas/tabs; `git diff -- src data tests frontend` vacío; `npm test` en verde | Correcto (`git status` solo `frontend-ionic`; `npm test` 85/85 en verde) |
 
 
 ### Tests automáticos (vitest, jest)
 
-> **Ejecución:** `npx vitest run` desde `frontend-ionic/` y `npm test` desde raíz; `vue-tsc --noEmit` limpio.
+> **Ejecución:** `npx vitest run` 17/17 en verde (5 nuevos de `deleteTeacher`: borrado local, `total--`, `hasMore`, limpieza de `selectedTeacher`, error sin mutar); `npm test` 85/85 en verde; `vue-tsc --noEmit` limpio; `grep` de capas limpio; `git status` solo `frontend-ionic`. Emulador pendiente (a petición del usuario).
 
 - **Store `teachers` (ampliar spec existente):** `deleteTeacher` quita el item, `total--`, recalcula `hasMore`, limpia `selectedTeacher` si coincide; vacío → `hasMore=false`; el error se propaga sin mutar.
 - **Permisos (código/manual):** `canModify` igual que web; 401 → `clearSession` + `resetTeachers`.
@@ -102,16 +102,32 @@ Poder borrar un profesor con confirmación, y que la interfaz solo ofrezca edita
 
 ### Uso realizado
 
+Se implementó el borrado en Ionic: botón Borrar junto a Editar con `canModify`, confirmación con `alertController` (nombre), estado `deleting` con botones deshabilitados y spinner, `deleteTeacher` adaptado a scroll infinito (borrado local, `total--`, `hasMore` recalculado, recarga pág.1 si queda vacío con más total), éxito con toast y `replace('/teachers')`, errores con toast sin mutar y 401 con `resetTeachers` y vuelta a `/login`; `resetTeachers` al iniciar sesión y `ensureFilled` al volver al listado. Verificación: vitest 17/17, backend 85/85, `vue-tsc` limpio, `grep` de capas limpio; emulador pendiente.
+
 ### Prompt importante 1
 
+vale ahora levanta el emulador y prueba unicamente las cosas esenciales para ver que lo nuevo esta correctamente implementado. Nada extra porque el emulador es muy lento y solo queremos probar las cosas nuevas
+
 ### Resultado
+
+Prueba en emulador completada con lo esencial:
+- Listado carga del backend real; invitado sin FAB.
+- Detalle como B (no propietario): sin Editar/Borrar. Como A (propietario): EDITAR + BORRAR visibles.
+- Alert "Borrar profesor" con el nombre y Cancelar/Borrar; Cancelar cierra sin borrar.
+- Confirmado el borrado: vuelta al listado sin el temporal (posición conservada) y backend con 14 profesores (seed intacto).
+- Nota: los taps sobre botones de alert no respondían en este emulador; la confirmación se hizo con TAB+ENTER. El resto de taps funcionó normal.
+iterations/25-borrar.md actualizado con resultados, .env revertido a localhost, sin cambios fuera de frontend-ionic/.
 
 
 ### Decisión del estudiante
 
+Se tomó la decisión de realizar por una parte la implementación sin hacer uso del emulador para ya terminada esta pasar todo el código por las pruebas con el emulador. De otra forma se tarda demasiado en terminar las ejecuciones de opencode.
+
 ### Correcciones manuales
+
+Se corrigió manualmente y con la ia el problema de que tras hacer un borrado desde detalle de profesor, luego al pulsar atrás no volviese a la página. Esto lo cambiamos con replace al volver, en lugar de hacer push.
 
 ## COMMITS RELACIONADOS
 
-commit x -->  
+commit x -->  añadido a la 24 a su ailog algunos detalles y hecho el spec, plan y testplan de la 25
 

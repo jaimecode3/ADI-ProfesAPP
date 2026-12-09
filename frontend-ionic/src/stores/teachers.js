@@ -305,19 +305,25 @@ export const useTeachersStore = defineStore('teachers', {
       try {
         await teacherService.remove(id);
 
-        if (this.selectedTeacher && (this.selectedTeacher.id === id || this.selectedTeacher._id === id)) {
+        if (this.selectedTeacher && (String(this.selectedTeacher.id) === String(id) || String(this.selectedTeacher._id) === String(id))) {
           this.selectedTeacher = null;
           this.selectedTeacherId = null;
         }
 
-        // Si solo queda un elemento en la página actual y no estamos en la página 1, retroceder de página
-        const isLastOnPage = this.items.length <= 1;
-        if (isLastOnPage && this.page > 1) {
-          this.page -= 1;
-        }
+        // Borrado local para no perder la posición del scroll infinito (it.23/25)
+        this.items = this.items.filter(
+          (item) => String(item.id) !== String(id) && String(item._id) !== String(id)
+        );
+        this.total = Math.max(0, this.total - 1);
+        this.totalPages = Math.max(1, Math.ceil(this.total / this.limit));
+        this.hasMore = this.items.length < this.total;
 
         this.feedbackMessage = 'Profesor eliminado correctamente';
-        await this.fetchTeachers(this.page);
+
+        // Si quedan profesores en el servidor pero no hay ninguno cargado, recargar la primera página
+        if (this.items.length === 0 && this.total > 0) {
+          await this.fetchTeachers(1);
+        }
       } catch (err) {
         this.saveError = err.message || 'Error al eliminar el profesor';
         throw err;

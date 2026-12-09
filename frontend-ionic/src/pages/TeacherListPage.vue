@@ -120,6 +120,9 @@ export default {
       await this.ensureFilled();
     }
   },
+  async ionViewWillEnter() {
+    await this.ensureFilled();
+  },
   methods: {
     formatName(teacher) {
       return [teacher.nombre, teacher.apellido].filter(Boolean).join(' ');

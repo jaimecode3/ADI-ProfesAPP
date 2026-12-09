@@ -5,7 +5,7 @@ import teacherService from '@/services/teacherService';
 import { useTeachersStore } from '@/stores/teachers';
 
 vi.mock('@/services/teacherService', () => ({
-  default: { list: vi.fn(), search: vi.fn(), get: vi.fn() }
+  default: { list: vi.fn(), search: vi.fn(), get: vi.fn(), remove: vi.fn() }
 }));
 
 const page = (ids, total) => ({ profesores: ids.map((id) => ({ id, nombre: `P${id}` })), total, page: 1, limit: 6 });
@@ -72,5 +72,32 @@ describe('teachers store (it. 23, scroll infinito)', () => {
     expect(store.items).toEqual([]);
     expect(store.selectedTeacher).toBeNull();
     expect(store.hasMore).toBe(true);
+  });
+
+  test('deleteTeacher borra en local sin refetch y actualiza total/hasMore', async () => {
+    teacherService.remove.mockResolvedValue({});
+    const store = useTeachersStore();
+    store.items = [{ id: 1, nombre: 'P1' }, { id: 2, nombre: 'P2' }];
+    store.total = 3;
+    store.limit = 6;
+    store.selectedTeacher = { id: 2 };
+    store.selectedTeacherId = 2;
+    await store.deleteTeacher(2);
+    expect(teacherService.remove).toHaveBeenCalledWith(2);
+    expect(store.items.map((t) => t.id)).toEqual([1]);
+    expect(store.total).toBe(2);
+    expect(store.hasMore).toBe(true);
+    expect(store.selectedTeacher).toBeNull();
+    expect(store.feedbackMessage).toBe('Profesor eliminado correctamente');
+  });
+
+  test('deleteTeacher ante error propaga y no muta', async () => {
+    teacherService.remove.mockRejectedValue({ status: 403, message: 'sin permiso' });
+    const store = useTeachersStore();
+    store.items = [{ id: 1, nombre: 'P1' }];
+    store.total = 1;
+    await expect(store.deleteTeacher(1)).rejects.toMatchObject({ status: 403 });
+    expect(store.items.map((t) => t.id)).toEqual([1]);
+    expect(store.total).toBe(1);
   });
 });

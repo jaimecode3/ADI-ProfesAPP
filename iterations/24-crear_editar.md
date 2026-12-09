@@ -156,5 +156,5 @@ Se vió un problema con las confirmaciones de los mensajes a la hora de salir de
 
 ## COMMITS RELACIONADOS
 
-commit x -->  
+commit 4a8df41 -->  24 añadido todo sobre la iteracion crear y editar sobre el emulador android, funciona
 

@@ -7,13 +7,19 @@
         </ion-buttons>
         <ion-title>Detalle del profesor</ion-title>
         <ion-buttons slot="end">
-          <ion-button v-if="canEdit" @click="goEdit" data-testid="btn-edit-teacher">Editar</ion-button>
+          <ion-button v-if="canModify" :disabled="deleting" @click="goEdit" data-testid="btn-edit-teacher">Editar</ion-button>
+          <ion-button v-if="canModify" :disabled="deleting" color="danger" @click="confirmDelete" data-testid="btn-delete-teacher">Borrar</ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
 
     <ion-content :fullscreen="true" class="ion-padding">
-      <div v-if="teachersStore.detailLoading" class="ion-text-center" data-testid="detail-loading">
+      <div v-if="deleting" class="ion-text-center" data-testid="detail-deleting">
+        <ion-spinner />
+        <p>Borrando profesor...</p>
+      </div>
+
+      <div v-if="teachersStore.detailLoading && !deleting" class="ion-text-center" data-testid="detail-loading">
         <ion-spinner />
         <p>Cargando detalle...</p>
       </div>
@@ -55,7 +61,9 @@ import {
   IonPage,
   IonSpinner,
   IonTitle,
-  IonToolbar
+  IonToolbar,
+  alertController,
+  toastController
 } from '@ionic/vue';
 import { useSessionStore } from '@/stores/session';
 import { useTeachersStore } from '@/stores/teachers';
@@ -67,6 +75,9 @@ export default {
     IonCardSubtitle, IonCardTitle, IonContent, IonHeader, IonPage, IonSpinner,
     IonTitle, IonToolbar
   },
+  data() {
+    return { deleting: false };
+  },
   computed: {
     teachersStore() {
       return useTeachersStore();
@@ -74,7 +85,7 @@ export default {
     teacherId() {
       return this.$route.params.id;
     },
-    canEdit() {
+    canModify() {
       const t = this.teachersStore.selectedTeacher;
       const sessionStore = useSessionStore();
       if (!t || !sessionStore.isAuthenticated) return false;
@@ -100,6 +111,49 @@ export default {
     },
     goEdit() {
       this.$router.push(`/teachers/${this.teacherId}/edit`);
+    },
+    async showToast(message, color = 'danger') {
+      const toast = await toastController.create({ message, duration: 2500, color, position: 'bottom' });
+      await toast.present();
+    },
+    async handleUnauthorized() {
+      const sessionStore = useSessionStore();
+      const msg = sessionStore.sessionExpiredMessage || 'Tu sesión ha caducado. Inicia sesión de nuevo.';
+      sessionStore.clearExpiredMessage();
+      this.teachersStore.resetTeachers();
+      await this.showToast(msg, 'warning');
+      this.$router.replace('/login');
+    },
+    async confirmDelete() {
+      const t = this.teachersStore.selectedTeacher;
+      if (!t) return;
+      const alert = await alertController.create({
+        header: 'Borrar profesor',
+        message: `¿Seguro que quieres borrar a ${this.formatName(t)}?`,
+        buttons: [
+          { text: 'Cancelar', role: 'cancel' },
+          { text: 'Borrar', role: 'confirm', handler: () => this.doDelete() }
+        ]
+      });
+      await alert.present();
+    },
+    async doDelete() {
+      if (this.deleting) return;
+      this.deleting = true;
+      try {
+        await this.teachersStore.deleteTeacher(this.teacherId);
+        await this.showToast(this.teachersStore.feedbackMessage || 'Profesor eliminado correctamente', 'success');
+        this.teachersStore.clearFeedback();
+        this.$router.replace('/teachers');
+      } catch (err) {
+        if (err && err.status === 401) {
+          await this.handleUnauthorized();
+        } else {
+          await this.showToast((err && err.message) || 'No se pudo borrar el profesor');
+        }
+      } finally {
+        this.deleting = false;
+      }
     },
     formatName(teacher) {
       return [teacher.nombre, teacher.apellido].filter(Boolean).join(' ');

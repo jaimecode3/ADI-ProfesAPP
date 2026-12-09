@@ -16,6 +16,7 @@
 import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, toastController } from '@ionic/vue';
 import LoginForm from '@/components/LoginForm.vue';
 import { useSessionStore } from '@/stores/session';
+import { useTeachersStore } from '@/stores/teachers';
 
 export default {
   name: 'LoginPage',
@@ -25,6 +26,8 @@ export default {
   },
   methods: {
     onLoginSuccess() {
+      const teachersStore = useTeachersStore();
+      teachersStore.resetTeachers();
       const redirect = this.$route.query.redirect || '/teachers';
       this.$router.replace(redirect);
     },
