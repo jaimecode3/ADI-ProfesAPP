@@ -3,6 +3,8 @@ import type { RouteRecordRaw } from 'vue-router';
 
 import { useSessionStore } from '@/stores/session';
 import LoginPage from '../pages/LoginPage.vue';
+import MyBookingsPage from '../pages/MyBookingsPage.vue';
+import TabsPage from '../pages/TabsPage.vue';
 import TeacherDetailPage from '../pages/TeacherDetailPage.vue';
 import TeacherFormPage from '../pages/TeacherFormPage.vue';
 import TeacherListPage from '../pages/TeacherListPage.vue';
@@ -10,35 +12,56 @@ import TeacherListPage from '../pages/TeacherListPage.vue';
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
-    redirect: '/teachers'
+    redirect: '/tabs/teachers'
   },
   {
-    path: '/teachers',
-    name: 'TeacherList',
-    component: TeacherListPage
-  },
-  {
-    path: '/teachers/new',
-    name: 'TeacherCreate',
-    component: TeacherFormPage,
-    props: { mode: 'create' },
-    meta: { requiresAuth: true }
-  },
-  {
-    path: '/teachers/:id',
-    name: 'TeacherDetail',
-    component: TeacherDetailPage
-  },
-  {
-    path: '/teachers/:id/edit',
-    name: 'TeacherEdit',
-    component: TeacherFormPage,
-    props: { mode: 'edit' },
-    meta: { requiresAuth: true }
+    path: '/tabs',
+    component: TabsPage,
+    children: [
+      {
+        path: '',
+        redirect: '/tabs/teachers'
+      },
+      {
+        path: 'teachers',
+        name: 'TeacherList',
+        component: TeacherListPage
+      },
+      {
+        path: 'teachers/new',
+        name: 'TeacherCreate',
+        component: TeacherFormPage,
+        props: { mode: 'create' },
+        meta: { requiresAuth: true }
+      },
+      {
+        path: 'teachers/:id',
+        name: 'TeacherDetail',
+        component: TeacherDetailPage
+      },
+      {
+        path: 'teachers/:id/edit',
+        name: 'TeacherEdit',
+        component: TeacherFormPage,
+        props: { mode: 'edit' },
+        meta: { requiresAuth: true }
+      },
+      {
+        path: 'reservas',
+        name: 'MyBookings',
+        component: MyBookingsPage,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: 'reservas/profesor/:id',
+        name: 'TeacherDetailFromBooking',
+        component: TeacherDetailPage
+      }
+    ]
   },
   {
     path: '/home',
-    redirect: '/teachers'
+    redirect: '/tabs/teachers'
   },
   {
     path: '/login',

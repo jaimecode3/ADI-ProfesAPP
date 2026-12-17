@@ -61,7 +61,7 @@
           v-for="teacher in teachersStore.items"
           :key="teacher.id"
           button
-          :router-link="`/teachers/${teacher.id}`"
+          :router-link="`/tabs/teachers/${teacher.id}`"
           data-testid="teacher-card"
         >
           <ion-label>
@@ -144,6 +144,7 @@ import {
 } from '@ionic/vue';
 import authService from '@/services/authService';
 import { useSessionStore } from '@/stores/session';
+import { useReservasStore } from '@/stores/reservas';
 import { useTeachersStore } from '@/stores/teachers';
 
 export default {
@@ -266,6 +267,7 @@ export default {
       if (!msg) return false;
       sessionStore.clearExpiredMessage();
       this.teachersStore.resetTeachers();
+      useReservasStore().resetReservas();
       this.searchText = '';
       this.draftMateria = '';
       this.draftNivel = '';
@@ -327,7 +329,7 @@ export default {
       this.$router.push('/login');
     },
     goCreate() {
-      this.$router.push('/teachers/new');
+      this.$router.push('/tabs/teachers/new');
     },
     async confirmLogout() {
       const alert = await alertController.create({
@@ -343,6 +345,7 @@ export default {
     doLogout() {
       authService.logout();
       this.teachersStore.resetTeachers();
+      useReservasStore().resetReservas();
       this.searchText = '';
       this.draftMateria = '';
       this.draftNivel = '';

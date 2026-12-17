@@ -42,10 +42,39 @@ export const useReservasStore = defineStore('reservas', {
     loading: false,
     error: null,
     saving: false,
-    saveError: null
+    saveError: null,
+    // It.27: paginación en cliente (el backend devuelve todas las reservas)
+    page: 1,
+    limit: 6,
+    hasMore: false,
+    refreshing: false
   }),
 
+  getters: {
+    visibleItems: (state) => state.items.slice(0, state.page * state.limit)
+  },
+
   actions: {
+    updatePagination() {
+      this.hasMore = this.page * this.limit < this.items.length;
+    },
+
+    fetchNextReservasPage() {
+      if (this.loading || this.refreshing || !this.hasMore) return;
+      this.page += 1;
+      this.updatePagination();
+    },
+
+    resetReservas() {
+      this.items = [];
+      this.loading = false;
+      this.error = null;
+      this.saving = false;
+      this.saveError = null;
+      this.refreshing = false;
+      this.page = 1;
+      this.hasMore = false;
+    },
     async fetchMyReservas() {
       this.loading = true;
       this.error = null;
@@ -75,21 +104,61 @@ export const useReservasStore = defineStore('reservas', {
             }
           })
         );
+        // It.27: nombre desde el listado cargado; si falta, pedir el detalle de ese profesor
+        const namesById = {};
+        await Promise.all(
+          ids.map(async (id) => {
+            const found =
+              teachersStore.items?.find((t) => String(t.id) === String(id) || String(t._id) === String(id)) ||
+              (teachersStore.selectedTeacher && String(teachersStore.selectedTeacher.id || teachersStore.selectedTeacher._id) === String(id)
+                ? teachersStore.selectedTeacher
+                : null);
+            if (found) {
+              namesById[id] = [found.nombre, found.apellidos || found.apellido].filter(Boolean).join(' ') || found.nombre || `Profesor ${id}`;
+              return;
+            }
+            try {
+              const res = await teacherService.get(id);
+              const p = res.profesor || res;
+              namesById[id] = [p.nombre, p.apellidos || p.apellido].filter(Boolean).join(' ') || `Profesor ${id}`;
+            } catch {
+              namesById[id] = `Profesor ${id}`;
+            }
+          })
+        );
         this.items = reservas.map((r) => {
           const slot = (slotsByTeacher[String(r.id_profesor)] || []).find((s) => String(s.id) === String(r.id_disponibilidad));
           return {
             ...r,
-            profesor_nombre: teacherName(teachersStore, r.id_profesor),
+            profesor_nombre: namesById[String(r.id_profesor)] || teacherName(teachersStore, r.id_profesor),
             fecha: (r.fecha_hora_inicio && formatSlotRange(r)) || slotLabel(slot) || String(r.id_disponibilidad)
           };
         });
+        this.page = 1;
+        this.updatePagination();
         return this.items;
       } catch (err) {
         this.error = friendlyError(err, 'Error al cargar tus reservas');
-        this.items = [];
+        // It.27: no vaciar lo ya cargado (el refresco conserva la lista y avisa con toast)
         throw err;
       } finally {
         this.loading = false;
+      }
+    },
+
+    async refreshReservas() {
+      if (this.refreshing) return;
+      this.refreshing = true;
+      const backup = { items: [...this.items], page: this.page, hasMore: this.hasMore };
+      try {
+        await this.fetchMyReservas();
+      } catch (err) {
+        this.items = backup.items;
+        this.page = backup.page;
+        this.hasMore = backup.hasMore;
+        throw err;
+      } finally {
+        this.refreshing = false;
       }
     },
 
@@ -114,6 +183,7 @@ export const useReservasStore = defineStore('reservas', {
           fecha: (created.fecha_hora_inicio && formatSlotRange(created)) || slotLabel(slot) || slotLabel({ fecha_hora_inicio: created.fecha_hora_inicio }) || String(created.id_disponibilidad || id_disponibilidad)
         };
         this.items = [enriched, ...this.items];
+        this.updatePagination();
         teachersStore.removeSlot(id_disponibilidad);
         return enriched;
       } catch (err) {
@@ -128,12 +198,16 @@ export const useReservasStore = defineStore('reservas', {
       this.saving = true;
       this.saveError = null;
       try {
+        const previous = this.items.find((r) => String(r.id) === String(id));
         const removed = await reservaService.cancel(id);
         this.items = this.items.filter((r) => String(r.id) !== String(id));
+        const maxPage = Math.max(1, Math.ceil(this.items.length / this.limit));
+        if (this.page > maxPage) this.page = maxPage;
+        this.updatePagination();
         // La franja vuelve a estar disponible: refrescar slots del profesor si está en detalle
         try {
           const teachersStore = useTeachersStore();
-          const teacherId = removed?.id_profesor;
+          const teacherId = removed?.id_profesor || previous?.id_profesor;
           if (teacherId && teachersStore.slotsTeacherId === String(teacherId)) {
             await teachersStore.fetchTeacherSlots(teacherId);
           }

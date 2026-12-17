@@ -15,6 +15,7 @@
 <script>
 import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, toastController } from '@ionic/vue';
 import LoginForm from '@/components/LoginForm.vue';
+import { useReservasStore } from '@/stores/reservas';
 import { useSessionStore } from '@/stores/session';
 import { useTeachersStore } from '@/stores/teachers';
 
@@ -28,7 +29,8 @@ export default {
     onLoginSuccess() {
       const teachersStore = useTeachersStore();
       teachersStore.resetTeachers();
-      const redirect = this.$route.query.redirect || '/teachers';
+      useReservasStore().resetReservas();
+      const redirect = this.$route.query.redirect || '/tabs/teachers';
       this.$router.replace(redirect);
     },
     async showExpiredNotice() {

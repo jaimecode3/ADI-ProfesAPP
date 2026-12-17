@@ -3,7 +3,7 @@
     <ion-header :translucent="true">
       <ion-toolbar>
         <ion-buttons slot="start">
-          <ion-back-button default-href="/teachers" text="Atrás" />
+          <ion-back-button default-href="/tabs/teachers" text="Atrás" />
         </ion-buttons>
         <ion-title>{{ mode === 'edit' ? 'Editar profesor' : 'Nuevo profesor' }}</ion-title>
       </ion-toolbar>
@@ -49,6 +49,7 @@ import {
 } from '@ionic/vue';
 import TeacherForm from '@/components/TeacherForm.vue';
 import { useSessionStore } from '@/stores/session';
+import { useReservasStore } from '@/stores/reservas';
 import { useTeachersStore } from '@/stores/teachers';
 
 export default {
@@ -141,8 +142,9 @@ export default {
       const sessionStore = useSessionStore();
       const msg = sessionStore.sessionExpiredMessage || 'Tu sesión ha caducado. Inicia sesión de nuevo.';
       sessionStore.clearExpiredMessage();
+      useReservasStore().resetReservas();
       await this.showToast(msg, 'warning');
-      this.$router.replace('/teachers');
+      this.$router.replace('/tabs/teachers');
     },
     async onSave(payload) {
       const store = this.teachersStore;
@@ -152,13 +154,13 @@ export default {
           await this.showToast(store.feedbackMessage || 'Profesor actualizado correctamente', 'success');
           store.clearFeedback();
           if (this.$refs.form) this.$refs.form.markClean();
-          this.$router.replace(`/teachers/${this.teacherId}`);
+          this.$router.replace(`/tabs/teachers/${this.teacherId}`);
         } else {
           await store.createTeacher(payload);
           await this.showToast(store.feedbackMessage || 'Profesor creado correctamente', 'success');
           store.clearFeedback();
           if (this.$refs.form) this.$refs.form.markClean();
-          this.$router.replace('/teachers');
+          this.$router.replace('/tabs/teachers');
         }
       } catch (err) {
         if (err && err.status === 401) {

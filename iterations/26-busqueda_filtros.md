@@ -141,5 +141,5 @@ El refreshTeachers portado limpiaba los filtros al refrescar, por lo que se quit
 
 ## COMMITS RELACIONADOS
 
-commit x -->  
+commit 8f68743 --> 26 creado plan, testplan y implementacion sobre busqueda filtros, probado en emulador y todo pasa correctamente
 
