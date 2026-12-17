@@ -89,6 +89,7 @@ export const useTeachersStore = defineStore('teachers', {
           this.items = [];
           this.total = 0;
           this.totalPages = 1;
+          this.hasMore = false;
         } else {
           this.error = err.message || 'Error al cargar el listado de profesores';
           this.items = [];
@@ -143,7 +144,7 @@ export const useTeachersStore = defineStore('teachers', {
       this.moreError = null;
       const backup = { items: [...this.items], total: this.total, page: this.page, hasMore: this.hasMore };
       try {
-        this.filters = { nombre: '', materia: '', nivel_educativo: '' };
+        // It.26: el pull-to-refresh mantiene texto/filtros (fetchTeachers ya los usa)
         await this.fetchTeachers(1);
         if (this.error) {
           this.items = backup.items;
@@ -257,9 +258,14 @@ export const useTeachersStore = defineStore('teachers', {
         const response = await teacherService.create(teacherData);
         const created = response.profesor || response;
 
-        this.items = [created, ...this.items];
-        this.total += 1;
-        this.totalPages = Math.max(1, Math.ceil(this.total / this.limit));
+        if (this.hasActiveFilters()) {
+          // It.26: con búsqueda activa, recargar filtrado para que el resultado sea correcto
+          await this.fetchTeachers(1);
+        } else {
+          this.items = [created, ...this.items];
+          this.total += 1;
+          this.totalPages = Math.max(1, Math.ceil(this.total / this.limit));
+        }
 
         this.feedbackMessage = 'Profesor creado correctamente';
         return created;
@@ -282,12 +288,17 @@ export const useTeachersStore = defineStore('teachers', {
           this.selectedTeacher = { ...this.selectedTeacher, ...updated };
         }
 
-        this.items = this.items.map((item) => {
-          if (item.id === id || item._id === id) {
-            return { ...item, ...updated };
-          }
-          return item;
-        });
+        if (this.hasActiveFilters()) {
+          // It.26: recargar filtrado (el editado puede dejar/entrar en el resultado)
+          await this.fetchTeachers(1);
+        } else {
+          this.items = this.items.map((item) => {
+            if (item.id === id || item._id === id) {
+              return { ...item, ...updated };
+            }
+            return item;
+          });
+        }
 
         this.feedbackMessage = 'Profesor actualizado correctamente';
         return updated;
@@ -310,20 +321,25 @@ export const useTeachersStore = defineStore('teachers', {
           this.selectedTeacherId = null;
         }
 
-        // Borrado local para no perder la posición del scroll infinito (it.23/25)
-        this.items = this.items.filter(
-          (item) => String(item.id) !== String(id) && String(item._id) !== String(id)
-        );
-        this.total = Math.max(0, this.total - 1);
-        this.totalPages = Math.max(1, Math.ceil(this.total / this.limit));
-        this.hasMore = this.items.length < this.total;
+        if (this.hasActiveFilters()) {
+          // It.26: con búsqueda activa, recargar la pág. 1 filtrada
+          await this.fetchTeachers(1);
+        } else {
+          // Borrado local para no perder la posición del scroll infinito (it.23/25)
+          this.items = this.items.filter(
+            (item) => String(item.id) !== String(id) && String(item._id) !== String(id)
+          );
+          this.total = Math.max(0, this.total - 1);
+          this.totalPages = Math.max(1, Math.ceil(this.total / this.limit));
+          this.hasMore = this.items.length < this.total;
+
+          // Si quedan profesores en el servidor pero no hay ninguno cargado, recargar la primera página
+          if (this.items.length === 0 && this.total > 0) {
+            await this.fetchTeachers(1);
+          }
+        }
 
         this.feedbackMessage = 'Profesor eliminado correctamente';
-
-        // Si quedan profesores en el servidor pero no hay ninguno cargado, recargar la primera página
-        if (this.items.length === 0 && this.total > 0) {
-          await this.fetchTeachers(1);
-        }
       } catch (err) {
         this.saveError = err.message || 'Error al eliminar el profesor';
         throw err;

@@ -129,5 +129,7 @@ Se corrigió manualmente y con la ia el problema de que tras hacer un borrado de
 
 ## COMMITS RELACIONADOS
 
-commit x -->  añadido a la 24 a su ailog algunos detalles y hecho el spec, plan y testplan de la 25
+commit 1bbf125 -->  añadido a la 24 a su ailog algunos detalles y hecho el spec, plan y testplan de la 25
+
+commit 00188a2  -->  25 implement y pruebas con emulador android, todo correcto
 
