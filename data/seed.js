@@ -66,12 +66,14 @@ async function seed() {
       updatedAt: new Date().toISOString()
     });
 
-    // Entre 3 y 6 franjas por profesor, con días y horas variados (diciembre 2026)
+    // Entre 3 y 6 franjas por profesor, con días relativos a hoy (-4..+14 días):
+    // mezcla de pasadas (prueban el error al cancelar) y futuras (reservar/cancelar OK)
     const numSlots = 3 + (index % 4);
+    const hoy = new Date();
     for (let j = 0; j < numSlots; j++) {
-      const day = 1 + ((index + j * 2) % 15);
+      const offsetDias = -4 + ((index * 2 + j * 3) % 19);
       const hour = 9 + ((index * 2 + j * 3) % 8);
-      const inicio = new Date(Date.UTC(2026, 11, day, hour, 0, 0));
+      const inicio = new Date(Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth(), hoy.getUTCDate() + offsetDias, hour, 0, 0));
       const fin = new Date(inicio.getTime() + 60 * 60 * 1000);
       disponibilidad.push({
         id: `disp-${index + 1}-${j + 1}`,
