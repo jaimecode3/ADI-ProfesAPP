@@ -25,6 +25,21 @@ describe('OfflineBanner (it. 28)', () => {
     expect(wrapper.find('[data-testid="offline-banner"]').exists()).toBe(false);
   });
 
+  test('aunque onLine sea true, el evento app:offline de http la muestra y app:online la oculta', async () => {
+    // Caso WebView de Android en emulador: onLine=true en modo avión.
+    setOnline(true);
+    const wrapper = mount(OfflineBanner);
+    expect(wrapper.find('[data-testid="offline-banner"]').exists()).toBe(false);
+
+    window.dispatchEvent(new Event('app:offline'));
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('[data-testid="offline-banner"]').exists()).toBe(true);
+
+    window.dispatchEvent(new Event('app:online'));
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('[data-testid="offline-banner"]').exists()).toBe(false);
+  });
+
   test('con conexión no se muestra y aparece al perderla (offline)', async () => {
     setOnline(true);
     const wrapper = mount(OfflineBanner);

@@ -11,15 +11,31 @@ function update() {
   online.value = navigator.onLine;
 }
 
+// El WebView de Android en emulador mantiene navigator.onLine=true incluso
+// en modo avión; por eso http.js avisa también cuando una petición falla sin
+// respuesta del servidor (app:offline) y cuando vuelve a tener éxito
+// (app:online).
+function markOffline() {
+  online.value = false;
+}
+
+function markOnline() {
+  online.value = true;
+}
+
 onMounted(() => {
   update();
   window.addEventListener('online', update);
   window.addEventListener('offline', update);
+  window.addEventListener('app:offline', markOffline);
+  window.addEventListener('app:online', markOnline);
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener('online', update);
   window.removeEventListener('offline', update);
+  window.removeEventListener('app:offline', markOffline);
+  window.removeEventListener('app:online', markOnline);
 });
 </script>
 
