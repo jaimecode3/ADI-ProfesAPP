@@ -141,9 +141,15 @@ Claves: faltan tabs, página Mis reservas y horas en el detalle; el store/servic
 
 ### Decisión del estudiante
 
+Sin decisiones relevantes.
+
 ### Correcciones manuales
+
+En esta iteración, comprobando el emulador se detectó un error con el seed, pues el nuevo frontend ionic intentaba comporbar con los datos que ya teniamos en un seed antiguo, y en ese todas las reservas disponibles a un profesor eran antiguas por lo que todo daba error, se cambiaron a fechas relativas y no fijas, para no tener mas ese problema.
 
 ## COMMITS RELACIONADOS
 
-commit x -->  
+commit 18928e6 --> 26 creado plan, testplan y implementacion en recurso secundario, sin emulador probado
+
+commit f22f35d --> 26 emulador pasa perfecto, actualizado el seed
 

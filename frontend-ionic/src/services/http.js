@@ -13,6 +13,14 @@ const http = axios.create({
 // Interceptor para inyectar token de autorización si hay sesión
 http.interceptors.request.use(
   (config) => {
+    // Sin conexión: no se llama al backend ni se pierde lo escrito (las
+    // pantallas conservan el formulario al recibir este rechazo status 0).
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      return Promise.reject({
+        status: 0,
+        message: 'Sin conexión. La acción no se ha realizado; inténtalo de nuevo al recuperar la conexión.'
+      });
+    }
     try {
       const sessionStore = useSessionStore();
       if (sessionStore && sessionStore.token) {
@@ -30,6 +38,10 @@ http.interceptors.request.use(
 http.interceptors.response.use(
   (response) => response.data,
   (error) => {
+    // Rechazo offline del interceptor de petición: se deja tal cual (status 0).
+    if (error && error.status === 0 && error.message) {
+      return Promise.reject(error);
+    }
     if (error.response) {
       const status = error.response.status;
       const message =

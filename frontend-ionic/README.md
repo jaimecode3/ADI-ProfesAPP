@@ -123,3 +123,34 @@ La Home debe abrirse en el emulador hablando con el backend real.
 
 14 profesores (`prof-1` … `prof-14`): suficientes para probar paginación del
 listado en iteraciones futuras (`limit=5` → 3 páginas).
+
+## PWA y despliegue en producción (iteración 28)
+
+La app es instalable como PWA: `vite-plugin-pwa` genera el manifest
+(`public/icons/`, `display: standalone`, `start_url: /`) y un service worker
+que precachea solo los estáticos (html/js/css/iconos) para arrancar sin
+conexión. Los datos del backend **nunca** se cachean (solo red), así que sin
+conexión se ve la banda "Sin conexión" y las pantallas muestran su error con
+Reintentar; crear/editar/borrar/reservar/cancelar no se ejecutan sin conexión
+ni pierden lo escrito (`services/http.js` rechaza con `status: 0`).
+
+- **URL de despliegue (PWA):** `https://TU-SITIO.netlify.app` _(sustituir por la URL real tras desplegar; la app se instala desde ahí en el móvil)_
+- **URL del backend en producción:** `https://TU-BACKEND.example.com/api` _(sustituir por la API desplegada en HTTPS; ver más abajo)_
+- **Variable de producción:** en el hosting de la PWA, `VITE_API_BASE_URL=https://TU-BACKEND.example.com/api` (HTTPS obligatorio). No se sube ningún `.env` a git.
+
+Despliegue del frontend (Netlify):
+
+1. Base directory: `frontend-ionic`; build command: `npm run build`; publish directory: `dist`.
+2. Variable de entorno: `VITE_API_BASE_URL=https://TU-BACKEND.example.com/api`.
+3. El fallback SPA (`/* /index.html 200`) va en `public/_redirects`, así que recargar o abrir una URL directa no da 404.
+
+Despliegue del backend (sin cambios de código; ya escucha con CORS abierto en
+`src/app.js`):
+
+1. En un hosting Node con HTTPS (p. ej. Render/Railway): start command `npm start` desde la raíz del repo.
+2. Comprobar `GET https://TU-BACKEND.example.com/api/health` → `{ "status": "ok", ... }`.
+3. Ojo: los datos viven en `data/database.json` (filesystem); si el hosting es efímero se pierden al reiniciar — montar volumen o re-ejecutar `npm run seed`.
+
+Nota: el registro del service worker solo actúa en el build de producción;
+en desarrollo (`npm run dev`) y en el emulador Android la app se comporta
+igual que antes.

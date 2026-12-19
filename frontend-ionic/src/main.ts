@@ -1,5 +1,6 @@
 import { IonicVue } from '@ionic/vue';
 import { createPinia } from 'pinia';
+import { registerSW } from 'virtual:pwa-register';
 import { createApp } from 'vue';
 
 import App from './App.vue';
@@ -41,3 +42,6 @@ const app = createApp(App).use(IonicVue).use(pinia).use(router);
 router.isReady().then(() => {
   app.mount('#app');
 });
+
+// Service worker PWA: solo actúa en build de producción (no-op en dev).
+registerSW({ immediate: true });
