@@ -147,10 +147,100 @@ Despliegue del frontend (Netlify):
 Despliegue del backend (sin cambios de código; ya escucha con CORS abierto en
 `src/app.js`):
 
-1. En un hosting Node con HTTPS (p. ej. Render/Railway): start command `npm start` desde la raíz del repo.
+1. En Render mediante el Blueprint versionado (`render.yaml` en la raíz):
+   build command `npm install && npm run seed` (sin el seed la BD nace vacía y
+   no existiría el Usuario A) y start command `npm start`.
 2. Comprobar `GET https://app-profes-api.onrender.com/api/health` → `{ "status": "ok", ... }`.
-3. Ojo: los datos viven en `data/database.json` (filesystem); si el hosting es efímero se pierden al reiniciar — montar volumen o re-ejecutar `npm run seed`.
+3. Ojo: los datos viven en `data/database.json` (filesystem efímero del plan
+   gratuito): se pierden al redesplegar/reiniciar y se vuelve al seed.
 
 Nota: el registro del service worker solo actúa en el build de producción;
-en desarrollo (`npm run dev`) y en el emulador Android la app se comporta
-igual que antes.
+en desarrollo (`npm run dev`, puerto 5173) no hay SW que probar — para eso
+hay que compilar y usar `npm run preview` (puerto 4173).
+
+## Cómo probar la PWA (iteración 28)
+
+### URLs
+
+| Qué | URL |
+|---|---|
+| PWA desplegada (Netlify) | `https://jaimeprofesapp.netlify.app` |
+| Manifest | `https://jaimeprofesapp.netlify.app/manifest.webmanifest` |
+| Service worker | `https://jaimeprofesapp.netlify.app/sw.js` |
+| Backend en producción (Render) | `https://app-profes-api.onrender.com/api` |
+| Salud del backend | `https://app-profes-api.onrender.com/api/health` |
+| Preview local (build de producción) | `http://localhost:4173` |
+| Backend local | `http://localhost:3000/api` (emulador Android: `http://10.0.2.2:3000/api`) |
+
+Usuarios para las pruebas: los de la tabla anterior (**A** con datos y **B**
+sin datos, ambos `123456`); en producción son los mismos del seed.
+
+### A. En producción (móvil real o Chrome del emulador)
+
+1. Abre `https://jaimeprofesapp.netlify.app` e inicia sesión con el Usuario A.
+   La primera petición puede tardar 30-60 s si el servicio gratuito de Render
+   estaba dormido; es el arranque en frío, no un error.
+2. Instálala: menú ⋮ de Chrome → **Install app** (en el emulador puede aparecer
+   como *"Install and create shortcut"* → **Install** → *Add to home screen*).
+   Debe quedar el icono **AP** en la pantalla de inicio y abrirse en pantalla
+   completa, sin barra de direcciones.
+3. Con la app instalada funcionando (listado, Mis reservas, detalle), activa el
+   **modo avión** y vuelve a abrirla/recarga:
+   - arranca igual (shell desde caché), **no** la pantalla de error del navegador;
+   - se ve la banda roja **"Sin conexión"** arriba;
+   - las pantallas que necesitan datos muestran su error de conexión con **Reintentar**, sin enseñar datos viejos;
+   - crear/editar/borrar/reservar/cancelar avisan y **no pierden lo escrito**.
+4. Desactiva el modo avión: la banda desaparece sola y **Reintentar** carga los datos.
+5. Cierra sesión (**SALIR** + confirmar): el botón atrás no lleva a pantallas
+   privadas, y si entra el Usuario B no ve las reservas del A.
+
+### B. En local (con tu backend)
+
+El service worker solo se registra en el build de producción (`npm run dev`
+no sirve para esto):
+
+```bash
+# Terminal 1 — backend (desde la raíz del repo)
+npm run seed && npm run dev        # http://localhost:3000
+
+# Terminal 2 — frontend-ionic, build de producción + preview
+npm run build
+npm run preview                    # http://localhost:4173
+```
+
+1. Abre `http://localhost:4173`, entra con el Usuario A y recarga: la app debe
+   seguir cargando (ya controlada por el SW).
+2. DevTools → **Application**: el Manifest se detecta sin errores; en
+   **Cache Storage** solo hay estáticos (`workbox-precache…`), **ninguna**
+   respuesta de `/api`.
+3. DevTools → **Network** → activa **Offline** y recarga: la app arranca, se
+   ve la banda "Sin conexión" y las pantallas muestran error con Reintentar.
+   Desactívalo y pulsa Reintentar: carga y la banda desaparece.
+
+### C. En emulador Android (app de Capacitor)
+
+1. En `frontend-ionic/.env`: `VITE_API_BASE_URL=http://10.0.2.2:3000/api`.
+2. `npm run build && npx cap sync android`, compila e instala el APK
+   (`npx cap run android` o `gradlew assembleDebug` + `adb install`).
+3. Recorrido mínimo: login A → listado → Mis reservas → detalle de un profesor
+   → atrás. Después, modo avión (`cmd connectivity airplane-mode enable` por
+   adb, o el ajuste rápido del emulador): al relanzar aparece la banda
+   "Sin conexión" (en el WebView sale por el fallo real de red, no por
+   `navigator.onLine`) y el error con Reintentar; al desactivarlo y reintentar,
+   el listado vuelve y la banda desaparece. Restaura `.env` a `localhost` al acabar.
+4. Nota: en el emulador pueden aparecer diálogos *"System UI / myApp isn't
+   responding"* en arranques en frío; pulsa **Wait** y espera unos segundos.
+
+### Problemas frecuentes
+
+- **El bundle desplegado apunta a `localhost:3000`:** falta la variable en
+  Netlify o no se redesplegó tras crearla. Pon
+  `VITE_API_BASE_URL=https://app-profes-api.onrender.com/api` (scope Builds) y
+  haz *Deploys → Trigger deploy → Clear cache and deploy site*.
+- **La URL de Netlify redirige a login de Netlify (401):** Edge Access
+  activado; en *Site configuration → Access control* pon el acceso de
+  visitantes en **público**.
+- **Mixed content / errores CORS en consola:** la API debe ser la URL
+  `https://…onrender.com/api` (nunca `http://…` desde la página desplegada).
+- **Login A no existe en producción:** el build de Render no ejecutó el seed;
+  usa el `render.yaml` versionado (`npm install && npm run seed`).
