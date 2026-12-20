@@ -149,7 +149,7 @@ En esta iteración, comprobando el emulador se detectó un error con el seed, pu
 
 ## COMMITS RELACIONADOS
 
-commit 18928e6 --> 26 creado plan, testplan y implementacion en recurso secundario, sin emulador probado
+commit 18928e6 --> 27 creado plan, testplan y implementacion en recurso secundario, sin emulador probado
 
-commit f22f35d --> 26 emulador pasa perfecto, actualizado el seed
+commit f22f35d --> 27 emulador pasa perfecto, actualizado el seed
 

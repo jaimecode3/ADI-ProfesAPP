@@ -1,0 +1,14 @@
+# Blueprint de Render para el backend (API REST).
+# Uso: en render.com -> New + -> Blueprint -> selecciona este repo.
+# El build incluye `npm run seed` porque, sin database.json versionado,
+# la BD nace vacía (initDB la crea) y no existirían los usuarios de prueba.
+services:
+  - type: web
+    name: app-profes-api
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run seed
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production

@@ -1,0 +1,11 @@
+[build]
+  base = "frontend-ionic"
+  command = "npm run build"
+  publish = "dist"
+
+# Fallback SPA: recargar o abrir una URL directa no debe dar 404.
+# (Equivalente al _redirects de public/, se deja esto como fuente principal.)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
