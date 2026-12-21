@@ -1,12 +1,14 @@
-# App Profes — Frontend Ionic + Vue (iteración 21, setup)
+# App Profes — Frontend Ionic + Vue (iteraciones 21–29)
 
 App móvil con **Ionic Vue** que consume la API del backend (`src/` en la raíz del
 repositorio). Proyecto **nuevo** creado con el CLI de Ionic a partir de la plantilla
 `blank` con Vue; no es una copia del frontend web de la práctica 4 (`frontend/`).
 
-> Alcance de esta iteración: solo entorno, estructura de carpetas, conexión al
-> backend y pantalla inicial vacía de comprobación. Login, listado y demás
-> pantallas funcionales quedan fuera (próximas iteraciones).
+> Estado actual: login/logout (22), listado con búsqueda/filtros, scroll infinito
+> y pull-to-refresh (23, 26), detalle con franjas y reserva (23, 27), crear/editar
+> (24) y borrar (25) profesores, pestaña «Mis reservas» (27), PWA instalable con
+> arranque y avisos sin conexión (28) y tests de lo pendiente (29). Pantallas en
+> `src/pages/`, navegación por tabs con pila propia por tab.
 
 ## Stack
 
@@ -19,15 +21,15 @@ repositorio). Proyecto **nuevo** creado con el CLI de Ionic a partir de la plant
 
 ```text
 src/
-├── pages/       # Pantallas (de momento solo HomePage.vue, vacía)
-├── components/  # Componentes reutilizables (vacío en esta iteración)
+├── pages/       # Pantallas: TeacherListPage, TeacherDetailPage, TeacherFormPage (crear/editar), MyBookingsPage, LoginPage, TabsPage
+├── components/  # LoginForm, TeacherForm, OfflineBanner
 ├── stores/      # Estado Pinia: session, teachers, reservas
 ├── services/    # Acceso al backend: http, authService, teacherService, reservaService
-├── utils/       # formatSlot.js (formato compacto "fecha hora-hora")
-├── router/      # Router de Ionic (createRouter de @ionic/vue-router)
+├── utils/       # formatSlot.js (formato compacto "fecha hora-hora"), validateTeacher.js (reglas del formulario)
+├── router/      # Router de Ionic (createRouter de @ionic/vue-router, tabs y guardias)
 ├── theme/       # Variables de tema Ionic (plantilla)
-├── App.vue      # <ion-app><ion-router-outlet />
-└── main.ts      # Registra IonicVue + Pinia + router
+├── App.vue      # <ion-app> con OfflineBanner + <ion-router-outlet />
+└── main.ts      # Registra IonicVue + Pinia + router y el service worker PWA (solo producción)
 ```
 
 Regla de capas: **las pantallas y componentes nunca llaman a la API
@@ -46,8 +48,8 @@ Servicios y stores reutilizados de `frontend/src/` con cambios mínimos
 | `stores/teachers.js` | Sin cambios | Listado/total/página, detalle, franjas, CRUD optimista |
 | `stores/reservas.js` | Sin cambios | Enriquecido con nombre de profesor y fecha/hora |
 | `utils/formatSlot.js` | Sin cambios | Formato compacto `fecha hora-hora` |
-| `router/index.ts` | Nuevo | Plantilla Ionic (`@ionic/vue-router`, `/home`); sin guardias (fuera de alcance) |
-| `pages/HomePage.vue` | Nuevo | Pantalla vacía de comprobación de arranque |
+| `router/index.ts` | Nuevo | Plantilla Ionic (`@ionic/vue-router`); hoy con tabs y guardias `requiresAuth` |
+| `pages/*.vue` | Nuevo | Pantallas Ionic (listado, detalle, formulario, reservas, login, tabs) |
 | `.env` / `.env.example` | Nuevo | URL del backend según navegador o emulador |
 | `README.md`, `AGENTS.md` | Nuevo | Este fichero y contexto del agente |
 
@@ -94,8 +96,8 @@ npm install
 npm run dev    # o: ionic serve
 ```
 
-Abrir la URL que indique el CLI. Debe verse la pantalla "La app arranca
-correctamente" con la URL del backend en uso, sin errores en consola.
+Abrir la URL que indique el CLI (p. ej. `http://localhost:5173`). Debe verse el
+listado de profesores (`/tabs/teachers`) cargado del backend, sin errores en consola.
 
 ## Abrirla en el emulador de Android
 
@@ -108,11 +110,16 @@ correctamente" con la URL del backend en uso, sin errores en consola.
 
 ```bash
 cd frontend-ionic
-ionic build
-ionic cap run android   # la primera vez añade la plataforma con `npx cap add android`
+npm run build            # genera dist/ (la primera vez: `npx cap add android`)
+npx cap sync android
+npx cap run android      # o: compilar el APK con `gradlew assembleDebug` (en android/) y `adb install`
 ```
 
-La Home debe abrirse en el emulador hablando con el backend real.
+El listado de profesores debe abrirse en el emulador hablando con el backend real.
+En un móvil real en la misma red se usa la IP LAN del PC en `VITE_API_BASE_URL`
+(tabla de arriba) en vez de `10.0.2.2`. Recorrido completo grabado en emulador:
+`../iterations/29-recorrido-emulador.mp4` (login → crear → listado → detalle →
+editar → borrar → logout).
 
 ## Usuarios de prueba (los crea `npm run seed`)
 
@@ -123,6 +130,24 @@ La Home debe abrirse en el emulador hablando con el backend real.
 
 14 profesores (`prof-1` … `prof-14`): suficientes para probar paginación del
 listado en iteraciones futuras (`limit=5` → 3 páginas).
+
+## Pruebas: cómo repetirlas
+
+```bash
+cd frontend-ionic
+npm run test:unit   # Vitest + jsdom (tests/unit/): stores y componentes/páginas con servicios mockeados
+npm run test:e2e    # Playwright (tests/e2e/, contra la app servida según playwright.config.ts)
+npm test            # ambas suites
+npx vitest run      # equivalente a test:unit
+```
+
+Las unitarias no necesitan backend (los servicios van mockeados): cubren sesión
+(22), listado/paginación/scroll infinito y búsqueda (23, 26), crear/editar con
+validación y horarios (24), borrar (25), reservas (27), offline/PWA (28) y, en la
+29, botón atrás —incluido tras logout—, fin/fallo de paginación, actualización del
+listado al volver de crear/editar/borrar, cancelar edición/borrado y tipo de
+teclado en los formularios. Para el backend: `npm test` desde la raíz (Jest +
+Supertest, sin tocar `data/database.json`, ver el README raíz).
 
 ## PWA y despliegue en producción (iteración 28)
 
@@ -262,3 +287,22 @@ npm run preview                    # http://localhost:4173
   `https://…onrender.com/api` (nunca `http://…` desde la página desplegada).
 - **Login A no existe en producción:** el build de Render no ejecutó el seed;
   usa el `render.yaml` versionado (`npm install && npm run seed`).
+
+## Limitaciones conocidas
+
+- **Datos:** se comparte el backend con persistencia en `data/database.json` (sin
+  transacciones ni concurrencia); en Render (plan gratuito) el filesystem es
+  efímero y al redesplegar/reiniciar se pierde lo creado y vuelve el seed. Las
+  franjas del seed son de diciembre de 2026.
+- **Sin conexión:** la PWA arranca desde el precaché de estáticos y avisa con la
+  banda «Sin conexión», pero la API nunca se sirve desde caché: sin red no se
+  puede listar/reservar ni crear/editar/borrar/cancelar (se avisa con `status: 0`
+  y no se pierde lo escrito en los formularios). El service worker solo se
+  registra en el build de producción, no en `npm run dev`.
+- **Alcance:** igual que la SPA web, no hay UI de reseñas ni de perfil de alumno,
+  ni panel de profesor/pagos/chat/notificaciones (fuera de alcance en
+  `PROJECT_SPEC.md`); el usuario invitado solo puede explorar y ver franjas.
+- **Arranque en frío en producción:** la primera petición al backend gratuito
+  puede tardar 30–60 s (no es un error).
+- Resto de limitaciones (JSON, seguridad básica del JWT, etc.): ver
+  «Limitaciones conocidas» en el `README.md` de la raíz.

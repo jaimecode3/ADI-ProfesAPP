@@ -4,7 +4,7 @@ App para buscar profesores particulares, ver su disponibilidad, reservar clases 
 
 - **Backend elegido:** Node.js + Express con persistencia en fichero JSON (`data/database.json`). Se eligió frente a una BD externa (SQLite/Mongo/Postgres) por simplicidad de despliegue en la práctica: cero servicios externos, `npm run seed` deja datos reproducibles y los tests usan almacenamiento en memoria (`NODE_ENV=test`).
 - **Frontend:** Vue 3 + Vite + Pinia + vue-router + Axios + Element Plus, en `frontend/`.
-- **Metodología:** SDD (Specification-Driven Development) de ADI. Especificación en `PROJECT_SPEC.md`, arquitectura en `ARCHITECTURE.md`, iteraciones en `iterations/` (backend: 01–07, frontend: 11–18).
+- **Metodología:** SDD (Specification-Driven Development) de ADI. Especificación en `PROJECT_SPEC.md`, arquitectura en `ARCHITECTURE.md`, iteraciones en `iterations/` (backend: 01–07, frontend web: 11–18, frontend móvil Ionic: 21–29).
 
 ## Estructura del proyecto
 
@@ -20,10 +20,15 @@ App para buscar profesores particulares, ver su disponibilidad, reservar clases 
 │   └── database.json          # BD JSON (generada; ignorada por git)
 ├── src/                       # Backend (Express): routes/, controllers/, models/, middlewares/, config/db.js
 ├── tests/                     # Pruebas backend (Jest + Supertest)
-└── frontend/                  # SPA Vue 3
-    ├── .env.example           # Ejemplo de configuración del frontend
-    ├── src/                   # views/, components/, stores/ (session, teachers, reservas), services/ (http, auth, teachers, reservas), router/
-    └── tests/                 # Pruebas frontend (Vitest)
+├── frontend/                  # SPA Vue 3 (práctica 4)
+│   ├── .env.example           # Ejemplo de configuración del frontend
+│   ├── src/                   # views/, components/, stores/ (session, teachers, reservas), services/ (http, auth, teachers, reservas), router/
+│   └── tests/                 # Pruebas frontend (Vitest)
+└── frontend-ionic/            # App móvil Ionic Vue + Capacitor (PWA)
+    ├── .env.example           # Ejemplo de configuración (navegador vs emulador)
+    ├── README.md              # Instalación, ejecución, emulador/móvil, pruebas y despliegue PWA
+    ├── src/                   # pages/, components/, stores/, services/, utils/, router/
+    └── tests/                 # Pruebas unitarias (Vitest) y e2e (Playwright)
 ```
 
 ## Requisitos previos
@@ -107,6 +112,30 @@ El frontend espera el backend en `VITE_API_BASE_URL` (por defecto `http://localh
 
 Rutas SPA: `/` (listado), `/teachers/:id` (detalle), `/teachers/new` y `/teachers/:id/edit` (requieren login), `/reservas` (mis reservas, requiere login), `/login`, más página 404.
 
+### Frontend móvil (Ionic): instalar, ejecutar y acceder desde el móvil/emulador
+
+Guía completa en [`frontend-ionic/README.md`](frontend-ionic/README.md). Resumen:
+
+```bash
+# 1. Backend (raíz, terminal aparte): npm install && npm run seed && npm run dev  (puerto 3000)
+
+# 2. App Ionic
+cd frontend-ionic
+copy .env.example .env   # Windows: luego ajustar VITE_API_BASE_URL según el destino (ver abajo)
+npm install
+npm run build            # compila dist/ (necesario para Capacitor y la PWA)
+npm run dev              # navegador: http://localhost:5173 (VITE_API_BASE_URL=http://localhost:3000/api)
+```
+
+| Destino | `VITE_API_BASE_URL` en `frontend-ionic/.env` | Cómo acceder |
+|---|---|---|
+| Navegador | `http://localhost:3000/api` | `npm run dev` en el PC |
+| Emulador Android | `http://10.0.2.2:3000/api` (el `localhost` del emulador es él mismo) | `npx cap sync android` + `npx cap run android`, o `gradlew assembleDebug` en `android/` + `adb install` del APK |
+| Móvil real (misma red) | `http://<IP_LAN_del_PC>:3000/api` (backend en `0.0.0.0`, puerto permitido en el firewall) | Mismo build/`cap sync`; en Android real, depuración USB o APK instalado |
+| PWA desplegada (sin instalar nada) | `https://app-profes-api.onrender.com/api` (variable ya puesta en Netlify) | Abrir `https://jaimeprofesapp.netlify.app` en Chrome móvil y «Instalar app» |
+
+Tras cambiar `.env` hay que recompilar (`npm run build` / reiniciar Vite). Usuarios de prueba: los del seed de arriba (A: `usuario.a@example.com`, B: `usuario.b@example.com`, contraseña `123456`).
+
 ## Usuarios de prueba y datos de ejemplo
 
 Se crean con `npm run seed` (contraseñas con hash bcrypt, texto plano solo para pruebas locales):
@@ -148,6 +177,17 @@ npm test
 
 Cubre setup/servicios/stores (iteración 11), login/logout con persistencia y `?redirect=` (12), listado/detalle con paginación de 6 por página (13), crear/editar con validación (14), eliminar/buscar (15), permisos `canModify` (16), router + componentes Element Plus (17) y reservas (18).
 
+### Frontend móvil Ionic (Vitest + Playwright, en `frontend-ionic/tests/`)
+
+```bash
+cd frontend-ionic
+npm run test:unit   # Vitest (jsdom): stores, componentes y páginas con servicios mockeados (60 tests)
+npm test            # test:unit + test:e2e (Playwright contra la app servida; ver playwright.config)
+# Equivalente unitario: npx vitest run
+```
+
+Cubre sesión (22), scroll infinito/paginación y búsqueda (23, 26), crear/editar/borrar y detalle (24, 25), reservas (27), offline/PWA (28) y los huecos de la 29: botón atrás (hardware y tras logout), fin/fallo de paginación, actualización del listado al volver de crear/editar/borrar, cancelar edición/borrado y formularios con tipo de teclado. El recorrido manual completo en emulador (login → crear → listado → detalle → editar → borrar → logout) está en `iterations/29-arreglos_finales.md` con su vídeo (`iterations/29-recorrido-emulador.mp4`).
+
 ## Apartados adicionales implementados
 
 Respecto al alcance mínimo (auth + perfil + listar/detalle de profesores + reservar + historial):
@@ -158,6 +198,9 @@ Respecto al alcance mínimo (auth + perfil + listar/detalle de profesores + rese
 - **Biblioteca de componentes (it. 17):** formularios, diálogos, avisos y paginación con Element Plus.
 - **Permisos y comprobaciones (it. 16):** botones editar/borrar solo para el creador (`canModify`); avisos para invitados; mensajes persistentes hasta cambiar de página; backend con 403 ante recurso ajeno (verificado en `testPlanOwnership.test.js`).
 - **Semilla de 14 profesores + 2 usuarios** para paginación, disponibilidad y casos vacío/no-vacío (usuario B).
+- **Frontend móvil Ionic completo (iters. 21–29, en `frontend-ionic/`):** login/logout, listado con búsqueda/filtros, scroll infinito y pull-to-refresh, detalle con franjas y reserva, crear/editar/borrar profesores con permisos, pestaña «Mis reservas» con cancelación, botón atrás de hardware en el formulario y actualización de pantallas cacheadas vía Pinia + `ionViewWillEnter` (ver `ARCHITECTURE.md`).
+- **PWA instalable y despliegue (it. 28):** manifest e iconos, service worker que precachea solo estáticos (la API nunca se cachea), banda «Sin conexión» y mutaciones bloqueadas sin conexión sin perder lo escrito. URLs: PWA en `https://jaimeprofesapp.netlify.app` (Netlify, fallback SPA) y backend en `https://app-profes-api.onrender.com/api` (Render, HTTPS); guía completa en `frontend-ionic/README.md`.
+- **Tests finales y recorrido en vídeo (it. 29):** tests unitarios de lo pendiente (atrás, paginación, actualización al volver, cancelaciones, formularios/teclados) y recorrido completo login → crear → listado → detalle → editar → borrar → logout grabado en emulador Android (`iterations/29-recorrido-emulador.mp4`).
 
 ## Limitaciones conocidas
 
@@ -169,9 +212,6 @@ Respecto al alcance mínimo (auth + perfil + listar/detalle de profesores + rese
 - **Seguridad básica:** JWT sin refresh ni revocación, guardado en `localStorage` (vulnerable a XSS); `CORS` abierto; `JWT_SECRET` de ejemplo no válido para producción.
 - **Paginación solo de frontend en el listado visible:** la SPA pagina de 6 en 6 sobre lo recibido; no hay paginación por cursor del lado servidor para grandes volúmenes.
 - **Tests de frontend en entorno `node`:** no usan DOM/navegador real; no hay tests E2E (Playwright/Cypress).
+- **Móvil (Ionic), mismas limitaciones de datos:** sin UI de reseñas ni de perfil (igual que la SPA web); la persistencia sigue siendo el JSON compartido del backend, sin transacciones.
+- **PWA/despliegue:** el service worker solo actúa en el build de producción (en `npm run dev` no hay SW que probar; usar `npm run preview` o el despliegue). En los planes gratuitos de Render los datos viven en `data/database.json` (filesystem efímero): se pierden al redesplegar/reiniciar y vuelve el seed; la primera petición tras inactividad puede tardar por el arranque en frío. Sin conexión no se puede crear/editar/borrar/reservar/cancelar (se avisa y no se pierde lo escrito) y la API nunca se sirve desde caché (sin datos viejos ni de otro usuario). Detalle y problemas frecuentes en `frontend-ionic/README.md`.
 
-###########################################
-
-- IMPORTANTE: Dado que el segundo recurso es el de las reservas, un profesor tiene franjas horarias a las que un alumno puede hacer una reserva.
-
-En un principio el recurso recundario de las reservas no estaba hecho por lo que se hizo profesores sin tener en cuenta crearlos con franjas horarias. Esto último se cambió de último momento pudiendo quedar inconsistencias en esa parte.
