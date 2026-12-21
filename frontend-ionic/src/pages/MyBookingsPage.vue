@@ -16,17 +16,29 @@
         <ion-refresher-content pulling-text="Tira para actualizar" refreshing-text="Actualizando..." />
       </ion-refresher>
 
-      <div v-if="reservasStore.loading && reservasStore.items.length === 0" class="state ion-padding ion-text-center" data-testid="reservas-loading">
+      <div
+        v-if="reservasStore.loading && reservasStore.items.length === 0"
+        class="state ion-padding ion-text-center"
+        data-testid="reservas-loading"
+      >
         <ion-spinner />
         <p>Cargando tus reservas...</p>
       </div>
 
-      <div v-else-if="reservasStore.error && reservasStore.items.length === 0" class="state ion-padding ion-text-center" data-testid="reservas-error">
+      <div
+        v-else-if="reservasStore.error && reservasStore.items.length === 0"
+        class="state ion-padding ion-text-center"
+        data-testid="reservas-error"
+      >
         <p>Hemos tenido un problema al cargar tus reservas: {{ reservasStore.error }}</p>
         <ion-button @click="retry" data-testid="btn-reservas-retry">Reintentar</ion-button>
       </div>
 
-      <div v-else-if="reservasStore.items.length === 0" class="state ion-padding ion-text-center" data-testid="reservas-empty">
+      <div
+        v-else-if="reservasStore.items.length === 0"
+        class="state ion-padding ion-text-center"
+        data-testid="reservas-empty"
+      >
         <p>Sin reservas: aún no has reservado ninguna clase.</p>
       </div>
 
@@ -56,7 +68,11 @@
         </ion-item>
       </ion-list>
 
-      <div v-if="!reservasStore.hasMore && reservasStore.items.length > 0" class="ion-padding ion-text-center" data-testid="reservas-end">
+      <div
+        v-if="!reservasStore.hasMore && reservasStore.items.length > 0"
+        class="ion-padding ion-text-center"
+        data-testid="reservas-end"
+      >
         <p>No hay más reservas.</p>
       </div>
 
@@ -71,7 +87,7 @@
   </ion-page>
 </template>
 
-<script>
+<script lang="js">
 import {
   IonButton,
   IonButtons,
@@ -89,7 +105,7 @@ import {
   IonTitle,
   IonToolbar,
   alertController,
-  toastController
+  toastController,
 } from '@ionic/vue';
 import authService from '@/services/authService';
 import { useReservasStore } from '@/stores/reservas';
@@ -99,8 +115,21 @@ import { useTeachersStore } from '@/stores/teachers';
 export default {
   name: 'MyBookingsPage',
   components: {
-    IonButton, IonButtons, IonContent, IonHeader, IonInfiniteScroll, IonInfiniteScrollContent,
-    IonItem, IonLabel, IonList, IonPage, IonRefresher, IonRefresherContent, IonSpinner, IonTitle, IonToolbar
+    IonButton,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonInfiniteScroll,
+    IonInfiniteScrollContent,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonPage,
+    IonRefresher,
+    IonRefresherContent,
+    IonSpinner,
+    IonTitle,
+    IonToolbar,
   },
   data() {
     return { cancellingId: null };
@@ -115,10 +144,12 @@ export default {
     userName() {
       const sessionStore = useSessionStore();
       return (sessionStore.user && sessionStore.user.nombre) || '';
-    }
+    },
   },
   async ionViewWillEnter() {
-    if (this.reservasStore.items.length === 0 && !this.reservasStore.loading) {
+    // Siempre refetch al entrar: si solo se carga con la lista vacía, la
+    // reserva recién creada (prepend local) enmascara el resto de reservas.
+    if (!this.reservasStore.loading) {
       await this.loadReservas();
     } else {
       await this.ensureFilled();
@@ -150,7 +181,7 @@ export default {
       while (guard++ < 6) {
         const store = this.reservasStore;
         if (!store.hasMore || store.loading || store.refreshing) return;
-        let scrollEl = null;
+        let scrollEl;
         try {
           scrollEl = await this.$refs.content.$el.getScrollElement();
         } catch {
@@ -182,8 +213,8 @@ export default {
         message: `${item.profesor_nombre} — ${item.fecha}. ¿Seguro que quieres cancelarla?`,
         buttons: [
           { text: 'Cancelar', role: 'cancel' },
-          { text: 'Cancelar reserva', role: 'destructive', handler: () => this.doCancel(item) }
-        ]
+          { text: 'Cancelar reserva', role: 'destructive', handler: () => this.doCancel(item) },
+        ],
       });
       await alert.present();
     },
@@ -197,7 +228,9 @@ export default {
         if (err && err.status === 401) {
           await this.handleUnauthorized();
         } else {
-          await this.showToast(this.reservasStore.saveError || (err && err.message) || 'No se pudo cancelar la reserva');
+          await this.showToast(
+            this.reservasStore.saveError || (err && err.message) || 'No se pudo cancelar la reserva',
+          );
         }
       } finally {
         this.cancellingId = null;
@@ -225,8 +258,8 @@ export default {
         message: '¿Seguro que quieres cerrar la sesión?',
         buttons: [
           { text: 'Cancelar', role: 'cancel' },
-          { text: 'Salir', handler: () => this.doLogout() }
-        ]
+          { text: 'Salir', handler: () => this.doLogout() },
+        ],
       });
       await alert.present();
     },
@@ -235,8 +268,8 @@ export default {
       this.reservasStore.resetReservas();
       useTeachersStore().resetTeachers();
       this.$router.replace('/login');
-    }
-  }
+    },
+  },
 };
 </script>
 

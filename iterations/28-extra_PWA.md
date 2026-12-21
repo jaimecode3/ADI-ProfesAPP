@@ -142,6 +142,7 @@ Introducir nuevos datos a formulario de crear y editar profesor.
 
 ## COMMITS RELACIONADOS
 
+commit 046cb1f --> 28 añadir fechas disponibles a crear y editar profesores
 commit be02645 --> 28 arreglos de readme e iteracion, Ahora terminada
 commit a525a7f --> 28 readme: guia completa para probar la PWA y URLs de produccion
 commit 964e111 --> 28 despliegue netlify verificado, testplan cerrado

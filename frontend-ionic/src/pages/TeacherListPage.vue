@@ -19,14 +19,36 @@
           @ionSearch="onSearch"
         />
         <div class="search-actions">
-          <ion-button size="small" :disabled="teachersStore.loading" data-testid="btn-search" @click="onSearch">Buscar</ion-button>
-          <ion-button size="small" fill="outline" :disabled="teachersStore.loading" data-testid="btn-open-filters" @click="openFilters">Filtros</ion-button>
-          <ion-button size="small" fill="clear" :disabled="teachersStore.loading || (!searchText && !hasFilters)" data-testid="btn-clear-search" @click="clearSearch">Limpiar</ion-button>
+          <ion-button size="small" :disabled="teachersStore.loading" data-testid="btn-search" @click="onSearch"
+            >Buscar</ion-button
+          >
+          <ion-button
+            size="small"
+            fill="outline"
+            :disabled="teachersStore.loading"
+            data-testid="btn-open-filters"
+            @click="openFilters"
+            >Filtros</ion-button
+          >
+          <ion-button
+            size="small"
+            fill="clear"
+            :disabled="teachersStore.loading || (!searchText && !hasFilters)"
+            data-testid="btn-clear-search"
+            @click="clearSearch"
+            >Limpiar</ion-button
+          >
         </div>
         <div v-if="hasFilters" class="active-chips" data-testid="active-filters">
-          <ion-chip v-if="teachersStore.filters.nombre.trim()" data-testid="chip-nombre"><ion-label>Nombre: {{ teachersStore.filters.nombre }}</ion-label></ion-chip>
-          <ion-chip v-if="teachersStore.filters.materia.trim()" data-testid="chip-materia"><ion-label>Materia: {{ teachersStore.filters.materia }}</ion-label></ion-chip>
-          <ion-chip v-if="teachersStore.filters.nivel_educativo.trim()" data-testid="chip-nivel"><ion-label>Nivel: {{ teachersStore.filters.nivel_educativo }}</ion-label></ion-chip>
+          <ion-chip v-if="teachersStore.filters.nombre.trim()" data-testid="chip-nombre"
+            ><ion-label>Nombre: {{ teachersStore.filters.nombre }}</ion-label></ion-chip
+          >
+          <ion-chip v-if="teachersStore.filters.materia.trim()" data-testid="chip-materia"
+            ><ion-label>Materia: {{ teachersStore.filters.materia }}</ion-label></ion-chip
+          >
+          <ion-chip v-if="teachersStore.filters.nivel_educativo.trim()" data-testid="chip-nivel"
+            ><ion-label>Nivel: {{ teachersStore.filters.nivel_educativo }}</ion-label></ion-chip
+          >
         </div>
       </ion-toolbar>
     </ion-header>
@@ -36,22 +58,38 @@
         <ion-refresher-content pulling-text="Tira para actualizar" refreshing-text="Actualizando..." />
       </ion-refresher>
 
-      <div v-if="teachersStore.loading && teachersStore.items.length > 0" class="searching ion-padding ion-text-center" data-testid="list-searching">
+      <div
+        v-if="teachersStore.loading && teachersStore.items.length > 0"
+        class="searching ion-padding ion-text-center"
+        data-testid="list-searching"
+      >
         <ion-spinner name="lines-small" />
         <p>Buscando...</p>
       </div>
 
-      <div v-if="teachersStore.loading && teachersStore.items.length === 0" class="state ion-padding ion-text-center" data-testid="list-loading">
+      <div
+        v-if="teachersStore.loading && teachersStore.items.length === 0"
+        class="state ion-padding ion-text-center"
+        data-testid="list-loading"
+      >
         <ion-spinner />
         <p>Cargando profesores...</p>
       </div>
 
-      <div v-else-if="teachersStore.error && teachersStore.items.length === 0" class="state ion-padding ion-text-center" data-testid="list-error">
+      <div
+        v-else-if="teachersStore.error && teachersStore.items.length === 0"
+        class="state ion-padding ion-text-center"
+        data-testid="list-error"
+      >
         <p>No se pudo cargar el listado de profesores: {{ teachersStore.error }}</p>
         <ion-button @click="retryFirstPage" data-testid="btn-list-retry">Reintentar</ion-button>
       </div>
 
-      <div v-else-if="teachersStore.items.length === 0" class="state ion-padding ion-text-center" data-testid="list-empty">
+      <div
+        v-else-if="teachersStore.items.length === 0"
+        class="state ion-padding ion-text-center"
+        data-testid="list-empty"
+      >
         <p v-if="hasFilters">Sin resultados: ningún profesor coincide con la búsqueda.</p>
         <p v-else>Sin datos: no hay profesores disponibles.</p>
       </div>
@@ -71,12 +109,20 @@
         </ion-item>
       </ion-list>
 
-      <div v-if="teachersStore.moreError && teachersStore.items.length > 0" class="ion-padding ion-text-center" data-testid="list-more-error">
+      <div
+        v-if="teachersStore.moreError && teachersStore.items.length > 0"
+        class="ion-padding ion-text-center"
+        data-testid="list-more-error"
+      >
         <p>No se pudieron cargar más profesores: {{ teachersStore.moreError }}</p>
         <ion-button size="small" @click="retryMore" data-testid="btn-more-retry">Reintentar</ion-button>
       </div>
 
-      <div v-if="!teachersStore.hasMore && teachersStore.items.length > 0" class="ion-padding ion-text-center" data-testid="list-end">
+      <div
+        v-if="!teachersStore.hasMore && teachersStore.items.length > 0"
+        class="ion-padding ion-text-center"
+        data-testid="list-end"
+      >
         <p>No hay más profesores.</p>
       </div>
 
@@ -99,13 +145,43 @@
         </ion-header>
         <ion-content class="ion-padding">
           <ion-item>
-            <ion-input label="Materia" label-placement="stacked" placeholder="Ej.: Matemáticas" :value="draftMateria" data-testid="input-filter-materia" @ionInput="draftMateria = $event.detail.value || ''" />
+            <ion-input
+              label="Materia"
+              label-placement="stacked"
+              placeholder="Ej.: Matemáticas"
+              :value="draftMateria"
+              data-testid="input-filter-materia"
+              @ionInput="draftMateria = $event.detail.value || ''"
+            />
           </ion-item>
           <ion-item>
-            <ion-input label="Nivel educativo" label-placement="stacked" placeholder="Ej.: Primaria" :value="draftNivel" data-testid="input-filter-nivel" @ionInput="draftNivel = $event.detail.value || ''" />
+            <ion-input
+              label="Nivel educativo"
+              label-placement="stacked"
+              placeholder="Ej.: Primaria"
+              :value="draftNivel"
+              data-testid="input-filter-nivel"
+              @ionInput="draftNivel = $event.detail.value || ''"
+            />
           </ion-item>
-          <ion-button expand="block" class="ion-margin-top" :disabled="teachersStore.loading" data-testid="btn-apply-filters" @click="applyFilters">Aplicar filtros</ion-button>
-          <ion-button expand="block" fill="outline" data-testid="btn-clear-draft-filters" @click="draftMateria = ''; draftNivel = ''">Limpiar filtros</ion-button>
+          <ion-button
+            expand="block"
+            class="ion-margin-top"
+            :disabled="teachersStore.loading"
+            data-testid="btn-apply-filters"
+            @click="applyFilters"
+            >Aplicar filtros</ion-button
+          >
+          <ion-button
+            expand="block"
+            fill="outline"
+            data-testid="btn-clear-draft-filters"
+            @click="
+              draftMateria = '';
+              draftNivel = '';
+            "
+            >Limpiar filtros</ion-button
+          >
         </ion-content>
       </ion-modal>
 
@@ -116,7 +192,7 @@
   </ion-page>
 </template>
 
-<script>
+<script lang="js">
 import {
   IonButton,
   IonButtons,
@@ -140,7 +216,7 @@ import {
   IonTitle,
   IonToolbar,
   alertController,
-  toastController
+  toastController,
 } from '@ionic/vue';
 import authService from '@/services/authService';
 import { useSessionStore } from '@/stores/session';
@@ -150,16 +226,34 @@ import { useTeachersStore } from '@/stores/teachers';
 export default {
   name: 'TeacherListPage',
   components: {
-    IonButton, IonButtons, IonChip, IonContent, IonFab, IonFabButton, IonHeader, IonInfiniteScroll, IonInfiniteScrollContent,
-    IonInput, IonItem, IonLabel, IonList, IonModal, IonPage, IonRefresher, IonRefresherContent, IonSearchbar, IonSpinner,
-    IonTitle, IonToolbar
+    IonButton,
+    IonButtons,
+    IonChip,
+    IonContent,
+    IonFab,
+    IonFabButton,
+    IonHeader,
+    IonInfiniteScroll,
+    IonInfiniteScrollContent,
+    IonInput,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonModal,
+    IonPage,
+    IonRefresher,
+    IonRefresherContent,
+    IonSearchbar,
+    IonSpinner,
+    IonTitle,
+    IonToolbar,
   },
   data() {
     return {
       searchText: '',
       draftMateria: '',
       draftNivel: '',
-      filtersOpen: false
+      filtersOpen: false,
     };
   },
   computed: {
@@ -175,13 +269,13 @@ export default {
     },
     hasFilters() {
       return this.teachersStore.hasActiveFilters();
-    }
+    },
   },
   async mounted() {
     this.syncFromStore();
     if (this.teachersStore.items.length === 0 && !this.teachersStore.loading) {
       await this.teachersStore.fetchTeachers(1);
-      if (!await this.checkSessionExpired()) {
+      if (!(await this.checkSessionExpired())) {
         await this.ensureFilled();
       }
     }
@@ -228,7 +322,7 @@ export default {
         nombre: (this.searchText || '').trim(),
         materia: current.materia || '',
         nivel_educativo: current.nivel_educativo || '',
-        ...overrides
+        ...overrides,
       };
       await this.teachersStore.setFilters(filters);
       this.draftMateria = filters.materia;
@@ -290,7 +384,7 @@ export default {
       while (guard++ < 6) {
         const store = this.teachersStore;
         if (!store.hasMore || store.loading || store.loadingMore || store.refreshing) return;
-        let scrollEl = null;
+        let scrollEl;
         try {
           scrollEl = await this.$refs.content.$el.getScrollElement();
         } catch {
@@ -306,7 +400,7 @@ export default {
         await this.teachersStore.refreshTeachers();
         await this.ensureFilled();
       } catch (err) {
-        if (!await this.checkSessionExpired()) {
+        if (!(await this.checkSessionExpired())) {
           await this.showToast((err && err.message) || 'No se pudo actualizar el listado');
         }
       } finally {
@@ -315,13 +409,13 @@ export default {
     },
     async retryFirstPage() {
       await this.teachersStore.fetchTeachers(1);
-      if (!await this.checkSessionExpired()) {
+      if (!(await this.checkSessionExpired())) {
         await this.ensureFilled();
       }
     },
     async retryMore() {
       await this.teachersStore.fetchNextPage();
-      if (!await this.checkSessionExpired()) {
+      if (!(await this.checkSessionExpired())) {
         await this.ensureFilled();
       }
     },
@@ -337,8 +431,8 @@ export default {
         message: '¿Seguro que quieres cerrar la sesión?',
         buttons: [
           { text: 'Cancelar', role: 'cancel' },
-          { text: 'Salir', handler: () => this.doLogout() }
-        ]
+          { text: 'Salir', handler: () => this.doLogout() },
+        ],
       });
       await alert.present();
     },
@@ -350,8 +444,8 @@ export default {
       this.draftMateria = '';
       this.draftNivel = '';
       this.$router.replace('/login');
-    }
-  }
+    },
+  },
 };
 </script>
 

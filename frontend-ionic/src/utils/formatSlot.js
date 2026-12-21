@@ -4,7 +4,7 @@ export function formatSlotRange(slot) {
   if (!slot || !slot.fecha_hora_inicio) return '';
   const start = new Date(slot.fecha_hora_inicio);
   if (Number.isNaN(start.getTime())) return '';
-  const date = start.toLocaleDateString();
+  const date = start.toLocaleDateString('es-ES');
   const time = (d) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
   const end = slot.fecha_hora_fin ? new Date(slot.fecha_hora_fin) : null;
   if (!end || Number.isNaN(end.getTime())) return `${date} ${time(start)}`;

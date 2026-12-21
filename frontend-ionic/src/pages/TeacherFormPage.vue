@@ -36,7 +36,7 @@
   </ion-page>
 </template>
 
-<script>
+<script lang="js">
 import { App as CapacitorApp } from '@capacitor/app';
 import {
   IonBackButton,

@@ -7,8 +7,17 @@
         </ion-buttons>
         <ion-title>Detalle del profesor</ion-title>
         <ion-buttons slot="end">
-          <ion-button v-if="canModify" :disabled="deleting" @click="goEdit" data-testid="btn-edit-teacher">Editar</ion-button>
-          <ion-button v-if="canModify" :disabled="deleting" color="danger" @click="confirmDelete" data-testid="btn-delete-teacher">Borrar</ion-button>
+          <ion-button v-if="canModify" :disabled="deleting" @click="goEdit" data-testid="btn-edit-teacher"
+            >Editar</ion-button
+          >
+          <ion-button
+            v-if="canModify"
+            :disabled="deleting"
+            color="danger"
+            @click="confirmDelete"
+            data-testid="btn-delete-teacher"
+            >Borrar</ion-button
+          >
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
@@ -37,9 +46,23 @@
           </ion-card-subtitle>
         </ion-card-header>
         <ion-card-content>
-          <p><strong>Nivel:</strong> {{ teachersStore.selectedTeacher.nivel_educativo || teachersStore.selectedTeacher.nivel_educativo_imparte || 'No especificado' }}</p>
+          <p>
+            <strong>Nivel:</strong>
+            {{
+              teachersStore.selectedTeacher.nivel_educativo ||
+              teachersStore.selectedTeacher.nivel_educativo_imparte ||
+              'No especificado'
+            }}
+          </p>
           <p><strong>Materias:</strong> {{ formatSubjects(teachersStore.selectedTeacher) }}</p>
-          <p><strong>Biografía:</strong> {{ teachersStore.selectedTeacher.biografia || teachersStore.selectedTeacher.descripcion || 'Sin descripción disponible.' }}</p>
+          <p>
+            <strong>Biografía:</strong>
+            {{
+              teachersStore.selectedTeacher.biografia ||
+              teachersStore.selectedTeacher.descripcion ||
+              'Sin descripción disponible.'
+            }}
+          </p>
         </ion-card-content>
       </ion-card>
 
@@ -76,7 +99,7 @@
   </ion-page>
 </template>
 
-<script>
+<script lang="js">
 import {
   IonBackButton,
   IonButton,
@@ -96,7 +119,7 @@ import {
   IonTitle,
   IonToolbar,
   alertController,
-  toastController
+  toastController,
 } from '@ionic/vue';
 import { useReservasStore } from '@/stores/reservas';
 import { useSessionStore } from '@/stores/session';
@@ -106,9 +129,23 @@ import { formatSlotRange } from '@/utils/formatSlot';
 export default {
   name: 'TeacherDetailPage',
   components: {
-    IonBackButton, IonButton, IonButtons, IonCard, IonCardContent, IonCardHeader,
-    IonCardSubtitle, IonCardTitle, IonContent, IonHeader, IonItem, IonLabel, IonList, IonPage, IonSpinner,
-    IonTitle, IonToolbar
+    IonBackButton,
+    IonButton,
+    IonButtons,
+    IonCard,
+    IonCardContent,
+    IonCardHeader,
+    IonCardSubtitle,
+    IonCardTitle,
+    IonContent,
+    IonHeader,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonPage,
+    IonSpinner,
+    IonTitle,
+    IonToolbar,
   },
   data() {
     return { deleting: false, reservingId: null };
@@ -133,7 +170,7 @@ export default {
       if (!t.id_usuario) return true;
       const uid = sessionStore.user && sessionStore.user.id;
       return Boolean(uid) && String(t.id_usuario) === String(uid);
-    }
+    },
   },
   mounted() {
     this.load();
@@ -169,8 +206,8 @@ export default {
         message: `${this.formatName(teacher)} — ${this.formatSlot(slot)}. ¿Quieres reservar esta hora?`,
         buttons: [
           { text: 'Cancelar', role: 'cancel' },
-          { text: 'Reservar', role: 'confirm', handler: () => this.doReserve(slot) }
-        ]
+          { text: 'Reservar', role: 'confirm', handler: () => this.doReserve(slot) },
+        ],
       });
       await alert.present();
     },
@@ -214,8 +251,8 @@ export default {
         message: `¿Seguro que quieres borrar a ${this.formatName(t)}?`,
         buttons: [
           { text: 'Cancelar', role: 'cancel' },
-          { text: 'Borrar', role: 'confirm', handler: () => this.doDelete() }
-        ]
+          { text: 'Borrar', role: 'confirm', handler: () => this.doDelete() },
+        ],
       });
       await alert.present();
     },
@@ -245,7 +282,7 @@ export default {
       if (Array.isArray(areas) && areas.length > 0) return areas.join(', ');
       if (typeof areas === 'string' && areas) return areas;
       return teacher.tematica_imparte || 'No especificadas';
-    }
-  }
+    },
+  },
 };
 </script>

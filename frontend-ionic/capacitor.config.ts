@@ -9,8 +9,8 @@ const config: CapacitorConfig = {
   // como contenido mixto (Mixed Content) en el WebView.
   server: {
     androidScheme: 'http',
-    cleartext: true
-  }
+    cleartext: true,
+  },
 };
 
 export default config;

@@ -36,16 +36,8 @@
   </form>
 </template>
 
-<script>
-import {
-  IonButton,
-  IonInput,
-  IonInputPasswordToggle,
-  IonItem,
-  IonNote,
-  IonSpinner,
-  toastController
-} from '@ionic/vue';
+<script lang="js">
+import { IonButton, IonInput, IonInputPasswordToggle, IonItem, IonNote, IonSpinner, toastController } from '@ionic/vue';
 import authService from '@/services/authService';
 
 export default {
@@ -57,7 +49,7 @@ export default {
       email: '',
       password: '',
       errors: { email: null, password: null },
-      loading: false
+      loading: false,
     };
   },
   methods: {
@@ -92,13 +84,13 @@ export default {
           message: err.message || 'Error al iniciar sesión',
           duration: 3000,
           color: 'danger',
-          position: 'bottom'
+          position: 'bottom',
         });
         await toast.present();
       } finally {
         this.loading = false;
       }
-    }
-  }
+    },
+  },
 };
 </script>

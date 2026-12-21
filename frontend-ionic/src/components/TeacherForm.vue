@@ -140,7 +140,7 @@
   </form>
 </template>
 
-<script>
+<script lang="js">
 import { IonButton, IonInput, IonItem, IonList, IonSelect, IonSelectOption, IonSpinner, IonTextarea } from '@ionic/vue';
 import {
   MAX_HORARIOS,

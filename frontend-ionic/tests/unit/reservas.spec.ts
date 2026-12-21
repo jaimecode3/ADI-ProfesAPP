@@ -7,10 +7,18 @@ import { useReservasStore } from '@/stores/reservas';
 import { useTeachersStore } from '@/stores/teachers';
 
 vi.mock('@/services/reservaService', () => ({
-  default: { list: vi.fn(), create: vi.fn(), cancel: vi.fn() }
+  default: { list: vi.fn(), create: vi.fn(), cancel: vi.fn() },
 }));
 vi.mock('@/services/teacherService', () => ({
-  default: { list: vi.fn(), search: vi.fn(), get: vi.fn(), getSlots: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn() }
+  default: {
+    list: vi.fn(),
+    search: vi.fn(),
+    get: vi.fn(),
+    getSlots: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
+  },
 }));
 
 const reserva = (id, idProfesor = 'prof-1') => ({
@@ -18,7 +26,7 @@ const reserva = (id, idProfesor = 'prof-1') => ({
   id_profesor: idProfesor,
   id_disponibilidad: `slot-${id}`,
   fecha_hora_inicio: '2026-12-20T09:00:00',
-  fecha_hora_fin: '2026-12-20T10:00:00'
+  fecha_hora_fin: '2026-12-20T10:00:00',
 });
 
 describe('reservas store (it. 27)', () => {
@@ -39,7 +47,7 @@ describe('reservas store (it. 27)', () => {
       reserva('r4'),
       reserva('r5'),
       reserva('r6'),
-      reserva('r7')
+      reserva('r7'),
     ]);
     const store = useReservasStore();
     await store.fetchMyReservas();
@@ -86,9 +94,17 @@ describe('reservas store (it. 27)', () => {
   test('createReserva prepende enriquecida y quita la hora de teachers.slots', async () => {
     const teachers = useTeachersStore();
     teachers.items = [{ id: 'prof-1', nombre: 'Ana', apellido: 'Gil' }];
-    teachers.slots = [{ id: 's1', fecha_hora_inicio: '2026-12-20T09:00:00', fecha_hora_fin: '2026-12-20T10:00:00', disponible: true }];
+    teachers.slots = [
+      { id: 's1', fecha_hora_inicio: '2026-12-20T09:00:00', fecha_hora_fin: '2026-12-20T10:00:00', disponible: true },
+    ];
     teachers.slotsTeacherId = 'prof-1';
-    reservaService.create.mockResolvedValue({ id: 'r9', id_profesor: 'prof-1', id_disponibilidad: 's1', fecha_hora_inicio: '2026-12-20T09:00:00', fecha_hora_fin: '2026-12-20T10:00:00' });
+    reservaService.create.mockResolvedValue({
+      id: 'r9',
+      id_profesor: 'prof-1',
+      id_disponibilidad: 's1',
+      fecha_hora_inicio: '2026-12-20T09:00:00',
+      fecha_hora_fin: '2026-12-20T10:00:00',
+    });
     const store = useReservasStore();
     store.items = [{ id: 'r1' }];
     const created = await store.createReserva({ id_profesor: 'prof-1', id_disponibilidad: 's1' });
@@ -116,7 +132,9 @@ describe('reservas store (it. 27)', () => {
     const store = useReservasStore();
     store.items = [reserva('r1')];
     reservaService.create.mockRejectedValue({ status: 0, message: 'sin red' });
-    await expect(store.createReserva({ id_profesor: 'prof-1', id_disponibilidad: 'sx' })).rejects.toMatchObject({ status: 0 });
+    await expect(store.createReserva({ id_profesor: 'prof-1', id_disponibilidad: 'sx' })).rejects.toMatchObject({
+      status: 0,
+    });
     expect(store.items.map((r) => r.id)).toEqual(['r1']);
     expect(store.saveError).toBeTruthy();
 

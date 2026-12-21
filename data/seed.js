@@ -80,7 +80,8 @@ async function seed() {
         id_profesor: profId,
         fecha_hora_inicio: inicio.toISOString(),
         fecha_hora_fin: fin.toISOString(),
-        disponible: true
+        // disp-1-1 ya está reservada por res-a-1 (abajo): debe nacer no disponible
+        disponible: !(index === 0 && j === 0)
       });
     }
   });

@@ -29,6 +29,9 @@ export default [
       'no-console': process.env.NODE_ENV === 'production' ? 'warn' : 'off',
       'no-debugger': process.env.NODE_ENV === 'production' ? 'warn' : 'off',
       'vue/no-deprecated-slot-attribute': 'off',
+      // Pages/components are ported in JS from frontend/ (reuse table, it. 21+);
+      // forcing lang="ts" breaks vue-tsc with implicit-any errors on that code.
+      'vue/block-lang': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
     },
   },

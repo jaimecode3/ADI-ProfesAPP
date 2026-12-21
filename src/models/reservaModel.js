@@ -32,6 +32,12 @@ const ReservaModel = {
       throw err;
     }
 
+    if (new Date(slots[slotIndex].fecha_hora_inicio) < new Date()) {
+      const err = new Error('No se puede reservar una franja pasada');
+      err.status = 400;
+      throw err;
+    }
+
     const newReserva = {
       id: crypto.randomUUID(),
       id_usuario: String(id_usuario),

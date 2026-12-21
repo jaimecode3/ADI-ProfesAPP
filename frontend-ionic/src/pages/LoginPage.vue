@@ -12,7 +12,7 @@
   </ion-page>
 </template>
 
-<script>
+<script lang="js">
 import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, toastController } from '@ionic/vue';
 import LoginForm from '@/components/LoginForm.vue';
 import { useReservasStore } from '@/stores/reservas';
@@ -40,12 +40,12 @@ export default {
           message: sessionStore.sessionExpiredMessage,
           duration: 3000,
           color: 'warning',
-          position: 'bottom'
+          position: 'bottom',
         });
         await toast.present();
         sessionStore.clearExpiredMessage();
       }
-    }
-  }
+    },
+  },
 };
 </script>

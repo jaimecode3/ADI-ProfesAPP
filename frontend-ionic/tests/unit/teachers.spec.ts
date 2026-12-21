@@ -5,7 +5,7 @@ import teacherService from '@/services/teacherService';
 import { useTeachersStore } from '@/stores/teachers';
 
 vi.mock('@/services/teacherService', () => ({
-  default: { list: vi.fn(), search: vi.fn(), get: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn() }
+  default: { list: vi.fn(), search: vi.fn(), get: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn() },
 }));
 
 const page = (ids, total) => ({ profesores: ids.map((id) => ({ id, nombre: `P${id}` })), total, page: 1, limit: 6 });
@@ -77,7 +77,10 @@ describe('teachers store (it. 23, scroll infinito)', () => {
   test('deleteTeacher borra en local sin refetch y actualiza total/hasMore', async () => {
     teacherService.remove.mockResolvedValue({});
     const store = useTeachersStore();
-    store.items = [{ id: 1, nombre: 'P1' }, { id: 2, nombre: 'P2' }];
+    store.items = [
+      { id: 1, nombre: 'P1' },
+      { id: 2, nombre: 'P2' },
+    ];
     store.total = 3;
     store.limit = 6;
     store.selectedTeacher = { id: 2 };
@@ -105,7 +108,13 @@ describe('teachers store (it. 23, scroll infinito)', () => {
     teacherService.search.mockResolvedValue(page([7], 1));
     const store = useTeachersStore();
     await store.setFilters({ nombre: 'Ana', materia: 'Mates', nivel_educativo: 'Primaria' });
-    expect(teacherService.search).toHaveBeenCalledWith({ nombre: 'Ana', materia: 'Mates', nivel_educativo: 'Primaria', page: 1, limit: 6 });
+    expect(teacherService.search).toHaveBeenCalledWith({
+      nombre: 'Ana',
+      materia: 'Mates',
+      nivel_educativo: 'Primaria',
+      page: 1,
+      limit: 6,
+    });
     expect(store.filters).toEqual({ nombre: 'Ana', materia: 'Mates', nivel_educativo: 'Primaria' });
     expect(store.items.map((t) => t.id)).toEqual([7]);
     expect(store.page).toBe(1);
@@ -129,7 +138,13 @@ describe('teachers store (it. 23, scroll infinito)', () => {
     store.limit = 1;
     await store.setFilters({ nombre: 'Ana', materia: '', nivel_educativo: '' });
     await store.fetchNextPage();
-    expect(teacherService.search).toHaveBeenLastCalledWith({ nombre: 'Ana', materia: undefined, nivel_educativo: undefined, page: 2, limit: 1 });
+    expect(teacherService.search).toHaveBeenLastCalledWith({
+      nombre: 'Ana',
+      materia: undefined,
+      nivel_educativo: undefined,
+      page: 2,
+      limit: 1,
+    });
     expect(store.items.map((t) => t.id)).toEqual([1, 2]);
     expect(store.hasMore).toBe(false);
   });
@@ -141,7 +156,13 @@ describe('teachers store (it. 23, scroll infinito)', () => {
     store.items = [{ id: 1 }];
     store.page = 3;
     await store.refreshTeachers();
-    expect(teacherService.search).toHaveBeenCalledWith({ nombre: 'Ana', materia: 'Mates', nivel_educativo: 'Primaria', page: 1, limit: 6 });
+    expect(teacherService.search).toHaveBeenCalledWith({
+      nombre: 'Ana',
+      materia: 'Mates',
+      nivel_educativo: 'Primaria',
+      page: 1,
+      limit: 6,
+    });
     expect(store.filters).toEqual({ nombre: 'Ana', materia: 'Mates', nivel_educativo: 'Primaria' });
     expect(store.page).toBe(1);
     expect(store.items.map((t) => t.id)).toEqual([9]);

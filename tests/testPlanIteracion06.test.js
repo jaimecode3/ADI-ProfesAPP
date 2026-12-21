@@ -35,8 +35,8 @@ describe('TEST_PLAN Iteración 06 - Crear y listar reservas', () => {
 
     testSlot = TeacherModel.addAvailability({
       id_profesor: testTeacher.id,
-      fecha_hora_inicio: '2026-11-01T10:00:00.000Z',
-      fecha_hora_fin: '2026-11-01T11:00:00.000Z',
+      fecha_hora_inicio: '2030-01-01T10:00:00.000Z',
+      fecha_hora_fin: '2030-01-01T11:00:00.000Z',
       disponible: true
     });
   });
@@ -168,5 +168,45 @@ describe('TEST_PLAN Iteración 06 - Crear y listar reservas', () => {
     expect(res.statusCode).toBe(200);
     expect(Array.isArray(res.body)).toBe(true);
     expect(res.body).toHaveLength(0);
+  });
+
+  test('Caso 11 (regresión): Crear reserva sobre una franja pasada -> 400 Bad Request', async () => {
+    const pastSlot = TeacherModel.addAvailability({
+      id_profesor: testTeacher.id,
+      fecha_hora_inicio: '2020-01-01T10:00:00.000Z',
+      fecha_hora_fin: '2020-01-01T11:00:00.000Z',
+      disponible: true
+    });
+
+    const res = await request(app)
+      .post('/api/reservas')
+      .set('Authorization', `Bearer ${authToken}`)
+      .send({ id_profesor: testTeacher.id, id_disponibilidad: pastSlot.id });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.body).toHaveProperty('error');
+  });
+
+  test('Caso 12 (regresión): Otro usuario no puede reservar una franja ya reservada -> 400 Bad Request', async () => {
+    await request(app)
+      .post('/api/reservas')
+      .set('Authorization', `Bearer ${authToken}`)
+      .send({ id_profesor: testTeacher.id, id_disponibilidad: testSlot.id });
+
+    await request(app)
+      .post('/api/auth/register')
+      .send({ email: 'segundo@test.com', password: 'password123', nombre: 'Segundo Alumno' });
+
+    const resLogin2 = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'segundo@test.com', password: 'password123' });
+
+    const res = await request(app)
+      .post('/api/reservas')
+      .set('Authorization', `Bearer ${resLogin2.body.token}`)
+      .send({ id_profesor: testTeacher.id, id_disponibilidad: testSlot.id });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.body).toHaveProperty('error');
   });
 });
