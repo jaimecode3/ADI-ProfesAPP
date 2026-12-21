@@ -140,18 +140,36 @@ ni pierden lo escrito (`services/http.js` rechaza con `status: 0`).
 
 Despliegue del frontend (Netlify):
 
+0. Con el repo ya subido a GitHub, entra en [app.netlify.com](https://app.netlify.com)
+   (cuenta gratuita; si es la primera vez, date de alta con GitHub) →
+   **Add new site → Import an existing project → GitHub** → elige este repo.
+   El import detecta el `netlify.toml` versionado de la raíz y precarga la
+   configuración; verifícala:
 1. Base directory: `frontend-ionic`; build command: `npm run build`; publish directory: `dist`.
-2. Variable de entorno: `VITE_API_BASE_URL=https://app-profes-api.onrender.com/api`.
-3. El fallback SPA (`/* /index.html 200`) va en `public/_redirects`, así que recargar o abrir una URL directa no da 404.
+2. Variable de entorno (**antes del primer deploy**):
+   `VITE_API_BASE_URL=https://app-profes-api.onrender.com/api` (scope Builds;
+   si la creas después, hay que redesplegar con *Clear cache and deploy site*).
+3. El fallback SPA (`/* /index.html 200`) va en `public/_redirects` (y en el
+   `netlify.toml`), así que recargar o abrir una URL directa no da 404.
+4. Deja el acceso de visitantes en **público** (*Site configuration → Access
+   control*); con Edge Access activado la URL responde 401 a quien no tenga
+   cuenta de Netlify.
 
 Despliegue del backend (sin cambios de código; ya escucha con CORS abierto en
 `src/app.js`):
 
-1. En Render mediante el Blueprint versionado (`render.yaml` en la raíz):
-   build command `npm install && npm run seed` (sin el seed la BD nace vacía y
-   no existiría el Usuario A) y start command `npm start`.
-2. Comprobar `GET https://app-profes-api.onrender.com/api/health` → `{ "status": "ok", ... }`.
-3. Ojo: los datos viven en `data/database.json` (filesystem efímero del plan
+1. En [render.com](https://render.com) (cuenta gratuita con GitHub) →
+   **New + → Blueprint** → selecciona este repo: Render lee el `render.yaml`
+   versionado de la raíz y crea el servicio con build command
+   `npm install && npm run seed` (sin el seed la BD nace vacía y no existiría
+   el Usuario A) y start command `npm start`, con HTTPS automático. Si lo
+   creas a mano (**New → Web Service**), usa esos mismos comandos con
+   *Root Directory* vacío (la raíz del repo).
+2. Recomendado: crea la variable `JWT_SECRET` con un valor aleatorio en el
+   dashboard del servicio; sin ella, el backend usa el secreto por defecto
+   del código, que es público en el repo.
+3. Comprobar `GET https://app-profes-api.onrender.com/api/health` → `{ "status": "ok", ... }`.
+4. Ojo: los datos viven en `data/database.json` (filesystem efímero del plan
    gratuito): se pierden al redesplegar/reiniciar y se vuelve al seed.
 
 Nota: el registro del service worker solo actúa en el build de producción;

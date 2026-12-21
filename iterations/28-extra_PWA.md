@@ -129,7 +129,12 @@ TEST_PLAN rellenado en iterations/28-extra_PWA.md:77-103 (solo esa sección; sin
 
 ### Decisión del estudiante
 
+Como se decidió optar por este extra, para su funcionamiento se usó render.com y netlify.com con el objetivo de tener un backend accesible desde https, además del frontend ionic a modo de PWA, que sirve la aplicación también por https y asi chrome permite instalarla.
+En readme queda guardado todo lo necesario de como conectar con esa web estática a modo de PWA creada en esta iteración.
+
 ### Correcciones manuales
+
+No tanto como corrección manual, pero al crear las cuentas si se tuvo que crear una variable de entorno o enviorment variable en render para que cargase correctamente el backend, sin ella nos daba un error por el que no podía continuar.
 
 ## COMMITS RELACIONADOS
 
