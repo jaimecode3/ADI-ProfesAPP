@@ -74,7 +74,7 @@ export default {
     mode: { type: String, default: 'create' },
   },
   data() {
-    return { loadedId: null, loadError: null, backListener: null };
+    return { loadedId: null, loadError: null, backListener: null, backRegistering: false };
   },
   computed: {
     teachersStore() {
@@ -138,14 +138,18 @@ export default {
       return role === 'confirm';
     },
     registerBackButton() {
-      if (this.backListener) return;
+      if (this.backListener || this.backRegistering) return;
+      this.backRegistering = true;
       CapacitorApp.addListener('backButton', async () => {
         this.$router.back();
       })
         .then((h) => {
           this.backListener = h;
+          this.backRegistering = false;
         })
-        .catch(() => {});
+        .catch(() => {
+          this.backRegistering = false;
+        });
     },
     unregisterBackButton() {
       if (this.backListener && this.backListener.remove) {
