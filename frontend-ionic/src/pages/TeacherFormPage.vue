@@ -10,7 +10,11 @@
     </ion-header>
 
     <ion-content :fullscreen="true" class="ion-padding">
-      <div v-if="mode === 'edit' && teachersStore.detailLoading" class="ion-text-center" data-testid="form-loading">
+      <div
+        v-if="mode === 'edit' && (teachersStore.detailLoading || teachersStore.slotsLoading)"
+        class="ion-text-center"
+        data-testid="form-loading"
+      >
         <ion-spinner />
         <p>Cargando profesor...</p>
       </div>
@@ -45,7 +49,7 @@ import {
   IonTitle,
   IonToolbar,
   alertController,
-  toastController
+  toastController,
 } from '@ionic/vue';
 import TeacherForm from '@/components/TeacherForm.vue';
 import { useSessionStore } from '@/stores/session';
@@ -55,11 +59,19 @@ import { useTeachersStore } from '@/stores/teachers';
 export default {
   name: 'TeacherFormPage',
   components: {
-    IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonPage,
-    IonSpinner, IonTitle, IonToolbar, TeacherForm
+    IonBackButton,
+    IonButton,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonPage,
+    IonSpinner,
+    IonTitle,
+    IonToolbar,
+    TeacherForm,
   },
   props: {
-    mode: { type: String, default: 'create' }
+    mode: { type: String, default: 'create' },
   },
   data() {
     return { loadedId: null, loadError: null, backListener: null };
@@ -72,8 +84,12 @@ export default {
       return this.$route.params.id;
     },
     editingTeacher() {
-      return this.mode === 'edit' ? this.teachersStore.selectedTeacher : null;
-    }
+      if (this.mode !== 'edit' || !this.teachersStore.selectedTeacher)
+        return this.mode === 'edit' ? this.teachersStore.selectedTeacher : null;
+      // El detalle no trae horarios: se adjuntan los ya cargados en el store
+      // para que el formulario los muestre como filas editables.
+      return { ...this.teachersStore.selectedTeacher, horarios: this.teachersStore.slots };
+    },
   },
   mounted() {
     if (this.mode === 'edit') this.loadTeacher();
@@ -97,6 +113,7 @@ export default {
       this.loadError = null;
       this.loadedId = null;
       await this.teachersStore.fetchTeacherById(this.teacherId);
+      await this.teachersStore.fetchTeacherSlots(this.teacherId);
       if (this.teachersStore.detailError) {
         this.loadError = this.teachersStore.detailError;
       } else {
@@ -113,8 +130,8 @@ export default {
         message: 'Tienes cambios sin guardar. ¿Quieres salir y perderlos?',
         buttons: [
           { text: 'Seguir editando', role: 'cancel' },
-          { text: 'Salir sin guardar', role: 'confirm' }
-        ]
+          { text: 'Salir sin guardar', role: 'confirm' },
+        ],
       });
       await alert.present();
       const { role } = await alert.onDidDismiss();
@@ -124,9 +141,11 @@ export default {
       if (this.backListener) return;
       CapacitorApp.addListener('backButton', async () => {
         this.$router.back();
-      }).then((h) => {
-        this.backListener = h;
-      }).catch(() => {});
+      })
+        .then((h) => {
+          this.backListener = h;
+        })
+        .catch(() => {});
     },
     unregisterBackButton() {
       if (this.backListener && this.backListener.remove) {
@@ -169,7 +188,7 @@ export default {
           await this.showToast((err && err.message) || 'No se pudo guardar el profesor');
         }
       }
-    }
-  }
+    },
+  },
 };
 </script>

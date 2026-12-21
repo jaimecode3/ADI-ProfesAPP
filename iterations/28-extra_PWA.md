@@ -132,11 +132,23 @@ TEST_PLAN rellenado en iterations/28-extra_PWA.md:77-103 (solo esa sección; sin
 Como se decidió optar por este extra, para su funcionamiento se usó render.com y netlify.com con el objetivo de tener un backend accesible desde https, además del frontend ionic a modo de PWA, que sirve la aplicación también por https y asi chrome permite instalarla.
 En readme queda guardado todo lo necesario de como conectar con esa web estática a modo de PWA creada en esta iteración.
 
+Se ha decidido también en relación al recurso nuevo de reservas, que puedas añadir franjas horarias disponibles al crear o editar un profesor, ya que antees solo se podia hacer desde la seed puesto que esos formularios se hicieron antes del recurso secundario.
+
 ### Correcciones manuales
 
 No tanto como corrección manual, pero al crear las cuentas si se tuvo que crear una variable de entorno o enviorment variable en render para que cargase correctamente el backend, sin ella nos daba un error por el que no podía continuar.
 
+Introducir nuevos datos a formulario de crear y editar profesor.
+
 ## COMMITS RELACIONADOS
 
-commit x -->  
+commit be02645 --> 28 arreglos de readme e iteracion, Ahora terminada
+commit a525a7f --> 28 readme: guia completa para probar la PWA y URLs de produccion
+commit 964e111 --> 28 despliegue netlify verificado, testplan cerrado
+commit 48f7b72 --> 28 despliegue render verificado y URLs reales en README
+commit b3f0a67 --> 28 netlify.toml en la raiz
+commit f3a0dfd --> 28, conectando con render y netlify para hacerlo deplegable con https
+commit 0e9f5e5 --> 28 emulador pasa perfecto
+commit d153616 --> 28, hechos plan, testplan e implementcion, sin emulador
+
 

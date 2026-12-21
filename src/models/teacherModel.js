@@ -217,6 +217,34 @@ const TeacherModel = {
     return newSlot;
   },
 
+  // Reemplaza las franjas DISPONIBLES del profesor por las nuevas.
+  // Las ya reservadas (disponible=false, vinculadas a una reserva) se conservan.
+  replaceAvailability(idProfesor, slots = []) {
+    const data = db.readData();
+    if (!data.disponibilidad) {
+      data.disponibilidad = [];
+    }
+
+    data.disponibilidad = data.disponibilidad.filter(
+      (slot) => !(String(slot.id_profesor) === String(idProfesor) && slot.disponible === true)
+    );
+
+    const created = slots.map((slot) => {
+      const newSlot = {
+        id: crypto.randomUUID(),
+        id_profesor: idProfesor,
+        fecha_hora_inicio: slot.fecha_hora_inicio,
+        fecha_hora_fin: slot.fecha_hora_fin,
+        disponible: slot.disponible !== undefined ? Boolean(slot.disponible) : true
+      };
+      data.disponibilidad.push(newSlot);
+      return newSlot;
+    });
+
+    db.writeData(data);
+    return created;
+  },
+
   delete(id) {
     if (!id) return false;
     const data = db.readData();

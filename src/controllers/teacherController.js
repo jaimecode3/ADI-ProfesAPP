@@ -142,15 +142,10 @@ const TeacherController = {
 
       const updated = TeacherModel.update(id, req.body);
 
+      // Editar horarios = reemplazar las franjas disponibles por las enviadas
+      // (las ya reservadas se conservan; ver replaceAvailability).
       if (Array.isArray(req.body.horarios)) {
-        for (const slot of req.body.horarios) {
-          TeacherModel.addAvailability({
-            id_profesor: id,
-            fecha_hora_inicio: slot.fecha_hora_inicio,
-            fecha_hora_fin: slot.fecha_hora_fin,
-            disponible: slot.disponible !== undefined ? slot.disponible : true
-          });
-        }
+        TeacherModel.replaceAvailability(id, req.body.horarios);
       }
 
       return res.status(200).json({
